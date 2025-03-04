@@ -1,6 +1,8 @@
 
 
 from pathlib import Path
+import os
+from django.utils.translation import gettext_lazy as _
 
 from .jazzmin_opts import JAZZMIN_SETTINGS, JAZZMIN_UI_TWEAKS
 
@@ -114,16 +116,16 @@ if False:
     pass
 else:
     MEDIA_URL = '/media/'
-    MEDIA_ROOT = BASE_DIR / 'media'
+    MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
 
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/5.1/howto/static-files/
 
-STATIC_URL = 'static/'
+STATIC_URL = '/static/'
 STATIC_ROOT = BASE_DIR / 'static'
-STATICFILES_DIRS = [
+STATICFILES_DIRS = (
     BASE_DIR / 'assets',
-]
+)
 
 # Default primary key field type
 # https://docs.djangoproject.com/en/5.1/ref/settings/#default-auto-field
@@ -136,3 +138,8 @@ AUTH_USER_MODEL = 'core.User'
 JAZZMIN_SETTINGS = JAZZMIN_SETTINGS
 JAZZMIN_UI_TWEAKS = JAZZMIN_UI_TWEAKS
 
+
+LANGUAGES = [
+    ('en', _('English')),
+    ('bn', _('Bangla')),
+]

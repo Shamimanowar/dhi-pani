@@ -1,7 +1,6 @@
 from django.utils.translation import gettext_lazy as _
 from django.conf import settings
 
-
 JAZZMIN_SETTINGS = {
     # title of the window (Will default to current_admin_site.site_title if absent or None)
     "site_title": _("Ironbase Portal"),
@@ -13,20 +12,19 @@ JAZZMIN_SETTINGS = {
     "site_brand": _("InvenShape"),
 
     # Logo to use for your site, must be present in static files, used for brand on top left
-    # "site_logo": "techforingltd_logo.jpeg",
-    "site_logo": 'invenshape_logo.png',
+    "site_logo": "/site_logo.png",
 
     # Logo to use for your site, must be present in static files, used for login form logo (defaults to site_logo)
-    "login_logo": "techforing.png",
+    "login_logo": "/login_logo.png",
 
     # Logo to use for login form in dark themes (defaults to login_logo)
-    "login_logo_dark": None,
+    "login_logo_dark": "/login_logo.png",
 
     # CSS classes that are applied to the logo above
     "site_logo_classes": "img-circle",
 
     # Relative path to a favicon for your site, will default to site_logo if absent (ideally 32x32 px)
-    "site_icon": 'favicon.ico',
+    "site_icon": '/favicon.ico',
 
     # Welcome text on the login screen
     "welcome_sign": _("Welcome to the Ironbase Staff Admin Portal"),
@@ -39,7 +37,7 @@ JAZZMIN_SETTINGS = {
     "search_model": ["core.User", ],
 
     # Field name on user model that contains avatar ImageField/URLField/Charfield or a callable that receives the user
-    "user_avatar": "User.avatar",
+    "user_avatar": "avatar",
 
     # #############
     # # User Menu #
@@ -89,8 +87,11 @@ JAZZMIN_SETTINGS = {
 }
 
 JAZZMIN_UI_TWEAKS = {
-    "accent": "accent-navy",
-    "layout_boxed": False,
+    "body_small_text": True,
+    "brand_small_text": True,
+    "brand_colour": "navbar-dark",
+    "accent": "accent-green",
+    "sidebar_fixed": True,
 
     "button_classes": {
         "primary": "btn-outline-primary",
@@ -102,3 +103,35 @@ JAZZMIN_UI_TWEAKS = {
     },
     "actions_sticky_top": True
 }
+
+# JAZZMIN_UI_TWEAKS = {
+#     "navbar_small_text": False,
+#     "footer_small_text": False,
+#     "body_small_text": False,
+#     "brand_small_text": False,
+#     "brand_colour": "navbar-light",
+#     "accent": "accent-navy",
+#     "navbar": "navbar-gray-light navbar-light",
+#     "no_navbar_border": True,
+#     "navbar_fixed": True,
+#     "layout_boxed": False,
+#     "footer_fixed": False,
+#     "sidebar_fixed": True,
+#     "sidebar": "sidebar-light-primary",
+#     "sidebar_nav_small_text": False,
+#     "sidebar_disable_expand": False,
+#     "sidebar_nav_child_indent": False,
+#     "sidebar_nav_compact_style": False,
+#     "sidebar_nav_legacy_style": False,
+#     "sidebar_nav_flat_style": False,
+#     "theme": "cosmo",
+#     "button_classes": {
+#         "primary": "btn-outline-primary",
+#         "secondary": "btn-outline-secondary",
+#         "info": "btn-outline-info",
+#         "warning": "btn-outline-warning",
+#         "danger": "btn-outline-danger",
+#         "success": "btn-outline-success"
+#     },
+#     "actions_sticky_top": True
+# }
