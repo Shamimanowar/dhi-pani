@@ -8,6 +8,10 @@ authors = ["shamim <shamim.hire@gmail.com>"]
 python = "^3.10"
 Django = "^5.1.6"
 djangorestframework = "^3.15.2"
+python-slugify = "^8.0.4"
+Faker = "^36.1.1"
+pillow = "^11.1.0"
+django-jazzmin = "^3.0.1"
 
 [tool.poetry.dev-dependencies]
 pytest = "^5.2"
