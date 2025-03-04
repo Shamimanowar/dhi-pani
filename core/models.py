@@ -8,7 +8,9 @@ from uuid import uuid4
 from django.contrib.auth.models import AbstractUser, Permission
 from django.utils.translation import gettext_lazy as _
 from .utils import user_logo_upload_path, generate_unique_phone_number
-from .managers import UserManager
+from .managers import UserManager, ServiceHolderManager, ServiceProviderManager
+from extensions import BaseModel
+from django.conf import settings
 
 from faker import Factory as FakerFactory
 
@@ -18,6 +20,15 @@ faker_en = FakerFactory.create('en')
 
 
 class User(AbstractUser):
+    
+    SERVICE_HOLDER = 'SH'
+    SERVICE_PROVIDER = 'SP'
+    USER_TYPE_CHOICES = [
+        (SERVICE_HOLDER, 'Service Holder'),
+        (SERVICE_PROVIDER, 'Service Provider'),
+    ]
+    
+    
     id = models.UUIDField(primary_key=True, default=uuid4, editable=False)
 
     email = models.EmailField(max_length=254,  default=None, null=True, blank=True, help_text=_("Mail address"))
@@ -44,11 +55,15 @@ class User(AbstractUser):
 
     checked_consent = models.BooleanField(_("Checked Consent"), default=False, help_text="Agreed to terms of use consent on sign up")
 
+    user_type = models.CharField(max_length=4, choices=USER_TYPE_CHOICES, default=SERVICE_HOLDER, help_text=_("Specify if the user is a service holder or service provider"))
+
     updated_at = models.DateTimeField(auto_now=True)
 
 
     USERNAME_FIELD = 'phone'
     REQUIRED_FIELDS = []
+    service_holder = ServiceHolderManager()
+    service_provider = ServiceProviderManager()
     objects = UserManager()
     
     def __str__(self):
@@ -77,3 +92,19 @@ class User(AbstractUser):
         self.phone = generate_unique_phone_number()
         self.address = faker_en.address()
         self.save(update_fields=['name', 'name_en', ])
+
+
+class UserPreference(BaseModel):
+    user = models.OneToOneField(User, verbose_name=_("User"), on_delete=models.CASCADE, related_name='preference')
+
+    sms_enabled = models.BooleanField(_("Receive SMS"), default=True)
+
+    whatsapp_enabled = models.BooleanField(_("Receive WhatsApp Messages"), default=True)
+
+    mail_enabled = models.BooleanField(_("Receive Mails"), default=True)
+
+    locale = models.CharField(_("Preferred Locale"), max_length=2, choices=settings.LANGUAGES, blank=True, default='en')
+
+    class Meta:
+        verbose_name = _("Preference")
+        verbose_name_plural = _("Preferences")

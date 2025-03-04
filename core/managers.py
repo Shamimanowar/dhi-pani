@@ -2,6 +2,7 @@
 from django.conf import settings
 from django.contrib.auth.models import BaseUserManager
 from django.utils.translation import gettext_lazy as _
+from django.db import models
 
 class UserManager(BaseUserManager):
     """Define a model manager for User model with no username field."""
@@ -47,3 +48,12 @@ class UserManager(BaseUserManager):
             raise ValueError(_('Superuser must have is_superuser=True.'))
 
         return self._create_user(email, password, **extra_fields)
+
+
+class ServiceHolderManager(models.Manager):
+    def get_queryset(self):
+        return super().get_queryset().filter(user_type='SH')
+
+class ServiceProviderManager(models.Manager):
+    def get_queryset(self):
+        return super().get_queryset().filter(user_type='SP')
