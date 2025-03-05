@@ -76,6 +76,10 @@ class User(AbstractUser):
     def mark_active(self):
         self.is_active = True
         self.save(update_fields=['is_active', ])
+    
+    def mark_otp_verified(self):
+        self.is_otp_verified = True
+        self.save(update_fields=['is_otp_verified', ])
         
     def mark_mail_verified(self):
         self.is_mail_verified = True
@@ -108,3 +112,40 @@ class UserPreference(BaseModel):
     class Meta:
         verbose_name = _("Preference")
         verbose_name_plural = _("Preferences")
+        
+
+class OTPRecord(BaseModel):
+    number = models.CharField(max_length=20, blank=False, null=False, help_text=_("Number that needs to be validated"), db_index=True)
+
+    token = models.CharField(max_length=8, null=True, blank=True, help_text=_("Token that is sent by number"), db_index=True)
+
+    count = models.IntegerField(default=1)
+
+    message_id = models.CharField(max_length=100, blank=True, null=True, help_text=_("Message SID"))
+
+    used = models.BooleanField(_("Used in Login?"), default=False, editable=False, help_text=_("If already used in login"))
+
+    used_by = models.ForeignKey(User, verbose_name=_("OTP Used By"), null=True, blank=True, on_delete=models.SET_NULL, related_name='used_otps', help_text=_("OTP used by user"))
+
+    class Meta:
+        verbose_name = _('OTP Record')
+        verbose_name_plural = _('OTP Records')
+
+    def __str__(self):
+        return f"{self.number} -> {self.token}" if self.token else self.number
+
+    def mark_used(self, user: User = None):
+        self.used = True
+        self.save(update_fields=['used', ])
+
+        if user:
+            self.used_by = user
+            self.save(update_fields=['used_by', ])
+
+    def validate_timeout(self) -> bool:
+        time_elapsed = datetime.now(tz=timezone.utc) - self.updated_at
+        return time_elapsed <= timedelta(seconds=settings.TOTP_TIMEOUT_SECONDS)
+
+    def update_sid(self, sid: str):
+        self.message_id = sid
+        self.save(update_fields=['message_id', ])
