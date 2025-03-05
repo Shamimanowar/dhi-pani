@@ -4,7 +4,10 @@ from pathlib import Path
 import os
 from django.utils.translation import gettext_lazy as _
 
+from .logging_opts import LOGGING_OPTS
 from .jazzmin_opts import JAZZMIN_SETTINGS, JAZZMIN_UI_TWEAKS
+
+import structlog
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -33,9 +36,17 @@ INSTALLED_APPS = [
     
     # rest framework
     'rest_framework',
+    'rest_framework_simplejwt',
+    'django_filters',
     
     # custom app modules
     'core',
+    
+    # configurations
+    
+    # for run server plus
+    'django_extensions',
+    
 ]
 
 MIDDLEWARE = [
@@ -138,8 +149,96 @@ AUTH_USER_MODEL = 'core.User'
 JAZZMIN_SETTINGS = JAZZMIN_SETTINGS
 JAZZMIN_UI_TWEAKS = JAZZMIN_UI_TWEAKS
 
+# Configure structlog
+LOGGING = LOGGING_OPTS
+
+structlog.configure(
+    processors=[
+        structlog.contextvars.merge_contextvars,
+        structlog.stdlib.filter_by_level,
+        structlog.processors.TimeStamper(fmt="iso"),
+        structlog.stdlib.add_logger_name,
+        structlog.stdlib.add_log_level,
+        structlog.stdlib.PositionalArgumentsFormatter(),
+        structlog.processors.StackInfoRenderer(),
+        structlog.processors.format_exc_info,
+        structlog.processors.UnicodeDecoder(),
+        structlog.processors.ExceptionPrettyPrinter(),
+        structlog.stdlib.ProcessorFormatter.wrap_for_formatter,
+    ],
+    # context_class=structlog.threadlocal.wrap_dict(dict),
+    logger_factory=structlog.stdlib.LoggerFactory(),
+    wrapper_class=structlog.stdlib.BoundLogger,
+    cache_logger_on_first_use=True,
+)
+
 
 LANGUAGES = [
     ('en', _('English')),
     ('bn', _('Bangla')),
 ]
+
+TOTP_TIMEOUT_SECONDS = 180
+CHOSEN_SMS_PROVIDER = 'twilio'
+OTP_SALT = 'O3H4HHR2DW4K25D4V52GKLHAWA46SMQB'
+TEST_CLIENT_OTP = '1111'
+HELPLINE_NUMBER = '+880'
+
+PHONE_REGEX_PATTERN = r'^(\+8801[3-9]\d{8}|01[3-9]\d{8})$'
+NON_STAFF_PHONE_REGEX_PATTERN = r'^(\+8801[3-9]\d{8}|01[3-9]\d{8})$'
+
+NID_REGEX_PATTERN = r'^(\d{10})$'
+OTP_REGEX_PATTERN = r'^(\d{4})$'
+
+
+
+MIDDLEWARE = [
+
+
+    # third party
+    # 'corsheaders.middleware.CorsMiddleware',
+
+    'django.middleware.security.SecurityMiddleware',
+    'django.contrib.sessions.middleware.SessionMiddleware',
+    'django.middleware.locale.LocaleMiddleware',
+    'django.middleware.common.CommonMiddleware',
+    'django.middleware.csrf.CsrfViewMiddleware',
+    'django.contrib.auth.middleware.AuthenticationMiddleware',
+    'django.contrib.messages.middleware.MessageMiddleware',
+    'django.middleware.clickjacking.XFrameOptionsMiddleware',
+
+
+    # request_id middleware for the request_id filter in logging_opts.py file
+    # check later and enable the request_id option in that file
+    # 'log_request_id.middleware.RequestIDMiddleware',
+]
+
+# REQUEST ID configs
+#
+LOG_REQUEST_ID_HEADER = "HTTP_X_REQUEST_ID"
+GENERATE_REQUEST_ID_IF_NOT_IN_HEADER = True
+REQUEST_ID_RESPONSE_HEADER = "HTTP_X_REQUEST_ID"
+LOG_REQUESTS = True
+LOG_USER_ATTRIBUTE = "username"
+
+REST_FRAMEWORK = {
+    'DEFAULT_PERMISSION_CLASSES': (
+        'rest_framework.permissions.IsAuthenticated',
+    ),
+    'DEFAULT_AUTHENTICATION_CLASSES': [
+        'rest_framework_simplejwt.authentication.JWTAuthentication',
+        # 'rest_framework.authentication.TokenAuthentication',
+        # 'rest_framework.authentication.SessionAuthentication'
+        # 'external.auth.AuthenticateApplication',
+    ],
+    'DEFAULT_FILTER_BACKENDS': (
+        'django_filters.rest_framework.DjangoFilterBackend',
+    ),
+    'DEFAULT_PARSER_CLASSES': [
+        'rest_framework.parsers.FormParser',
+        'rest_framework.parsers.MultiPartParser',
+        'rest_framework.parsers.JSONParser',
+    ],
+    'DEFAULT_PAGINATION_CLASS': 'rest_framework.pagination.LimitOffsetPagination',
+    'PAGE_SIZE': 20
+}

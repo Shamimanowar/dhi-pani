@@ -77,7 +77,7 @@ JAZZMIN_SETTINGS = {
     # # for the full list of 5.13.0 free icon classes
     "icons": {
         "core.User": "fas fa-users",
-        # "core.Project": "fas fa-project-diagram",
+        "core.OTPRecord": "fas fa-scroll",
     },
     # # Icons that are used when one is not manually specified
     "default_icon_parents": "fas fa-chevron-circle-right",
