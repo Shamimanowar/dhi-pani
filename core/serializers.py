@@ -1,0 +1,271 @@
+import json
+import logging
+import re
+from datetime import date, timedelta
+from typing import List, Optional
+from django.utils.timezone import now
+from django.utils.translation import gettext_lazy as _
+from rest_framework import serializers
+from django.contrib.auth.models import Group, Permission
+from django.conf import settings
+from django.db import IntegrityError
+from django.contrib.auth import authenticate, login
+from rest_framework.exceptions import (AuthenticationFailed, NotAuthenticated,
+                                       NotFound, PermissionDenied,
+                                       ValidationError)
+
+from .models import User
+from .services import OTPServiceProvider
+from django.db.models import Count, Q, Sum
+from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
+
+
+logger = logging.getLogger(__name__)
+
+class UserLightSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = User
+        fields = ('id', 'name', 'name_en', 'phone', 'email', 'personal_id', 'is_staff', )
+
+class UserDetailSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = User
+        fields = (
+            'id', 'name', 'name_en', 'user_type', 'groups', 'phone', 'email', 'date_of_birth', 
+            'personal_id', 'is_superuser', 'is_staff', 'is_active', )
+        
+
+class UserCreateSerializer(serializers.ModelSerializer):
+    phone = serializers.CharField(
+        required=True,
+        help_text=_('Enter phone number'),
+        error_messages={
+            'required': _('Phone number is required.'),
+        }
+    )
+
+
+    EXISTS_MSG = _('User already exists. Please login.')
+
+    EXISTS_BY_PHONE_MSG = _(f'User associated with the provided phone number already exists. Please try to sign in or reach out to us at {settings.HELPLINE_NUMBER}')
+
+    EXISTS_BY_PERSONAL_ID_MSG = _(f"Oops! It looks like there's already an account registered with your national ID. Try to Sign in or contact us at {settings.HELPLINE_NUMBER}")
+
+    class Meta:
+        model = User
+        fields = ('id', 'phone', 'email', 'personal_id', 'name', 'name_en', 'date_of_birth', 'checked_consent', 'is_otp_verified', 'is_active', 'last_login', 'date_joined', )
+        extra_kwargs = {
+            'date_of_birth': {
+                'required': False
+            },
+            'email': {
+                'required': False,
+            },
+            'checked_consent': {
+                'required': True,
+            },
+            'personal_id': {
+                'required': True,
+            }
+        }
+    def validate(self, data):
+        user_is_staff = data.get('is_staff')
+        phone = data.get('phone')
+        email = data.get('email')
+
+        pattern = settings.NON_STAFF_PHONE_REGEX_PATTERN if not user_is_staff else settings.PHONE_REGEX_PATTERN
+
+        if not re.match(pattern, phone):
+            raise serializers.ValidationError({
+                'phone': [_("Please enter a valid phone number.")]
+            })
+
+        if user_is_staff:
+            # No further validationn for staff user
+            return data
+
+        return data
+
+    def validate_phone(self, phone):
+        if User.objects.filter(
+            phone=phone,
+            is_active=True
+        ).exists():
+            msg_str = self.EXISTS_BY_PHONE_MSG
+            logger.info(msg_str)
+            raise serializers.ValidationError(
+                msg_str
+            )
+
+        return phone
+
+    def validate_email(self, email):
+        if User.objects.filter(
+        email__iexact=email,
+        is_active=True
+            ).exists():
+            raise serializers.ValidationError(_("User with this email is already registered."))
+        return email
+    
+    
+    def create(self, validated_data) -> User:
+        request = self.context.get('request')
+        personal_id = validated_data['personal_id']
+        phone = validated_data['phone']
+        phone_validated = False
+
+        # checking if there are inactive users from previous incomplete attempts
+        invalid_user = User.objects.filter(
+            is_active=False,
+            is_otp_verified=False,
+        ).filter(
+            Q(personal_id=personal_id) |
+            Q(phone=phone)
+        )
+
+        if invalid_user.exists():
+            # deleting so user can be created without raising unique constraints errors
+            logger.info(f"Invalid user found with personal_id: {personal_id}, phone: {phone}. Deleting incomplete user data.")
+
+            invalid_user.delete()
+            logger.info(f"Deleted invalid user with personal_id: {personal_id}, phone: {phone}.")
+        else:
+            logger.info(f"No invalid user found with personal_id: {personal_id}, phone: {phone}.")
+
+            
+        try:
+            success, sid = OTPServiceProvider(to_number=phone).send_otp()
+            phone_validated = True
+
+        except Exception as ex:
+            msg = _('Did not receive OTP? Please click on the Resend OTP button')
+            logger.exception(msg)
+            raise serializers.ValidationError({ 'detail': msg })
+            
+        try:
+            user = User.objects.create_user(**validated_data)
+
+        except IntegrityError as ex:
+            # unique phone number key throwing error in case of duplicated phone
+            logger.info(f"Error while creating user : {ex.__str__()}")
+            raise PermissionDenied(self.EXISTS_BY_PHONE_MSG)
+        
+        except Exception as ex:
+            msg = ex.__str__()
+            logger.exception(msg)
+
+            raise serializers.ValidationError({
+                'phone': [ msg ]
+            })
+        
+        
+        if phone_validated:
+            user.mark_phone_verified()
+        
+        # send_notification_on_user_signup
+
+        return user
+
+
+class JwtTokenObtainPairSerializer(TokenObtainPairSerializer):
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields['password'].required = False
+        self.fields['phone'].required = True
+
+    @classmethod
+    def get_token(cls, user, full_token: bool = False):
+        token = super().get_token(user)
+        token['user'] = UserLightSerializer(user, many=False).data
+
+        return token
+
+    def authenticate_client_user(self, request, attrs) -> User:
+        # Client User - Passwordless (Only Phone and OTP)
+        logger.debug(attrs)
+
+        attrs.update({
+            'password': '',
+            'email': ''
+        })
+
+        if 'otp' not in request.data:
+            raise serializers.ValidationError({
+                'otp': [_("This field is required")]
+            })
+
+        otp = request.data['otp']
+        phone = attrs['phone']
+        
+        # Add phone number change functionalities
+        # change_phone = request.data.get('change_phone', False)
+
+        user = User.objects.filter(is_staff=False, phone=phone).first()
+        if not user:
+            raise NotFound(_("User Not Found for {phone}").format(phone=phone))
+        
+
+        try:
+            OTPServiceProvider(phone).verify_otp(otp)
+        except Exception as ex:
+            msg = ex.__str__()
+            logger.info(msg)
+            raise NotAuthenticated(msg)
+
+        try:
+            login(request, user, backend='core.services.AuthenticatePhoneWithoutPassword')
+        except Exception as ex:
+            msg = _('Not Authenticated : Please try again')
+            logger.exception(f"{msg} - phone = {phone}")
+            raise AuthenticationFailed(msg)
+
+        return user
+
+    def authenticate_staff_user(self, request, attrs) -> User:
+        # Staff User - phone with pass
+        if 'password' not in attrs:
+            raise serializers.ValidationError({
+                'password': [_("This field is required")]
+            })
+
+        authenticate_kwargs = {
+            'request': request,
+            self.username_field: attrs[self.username_field],
+            'password': attrs['password'],
+        }
+        try:
+            authenticate_kwargs['request'] = request
+        except KeyError:
+            pass
+
+        user = authenticate(**authenticate_kwargs)
+        if not user:
+            raise NotAuthenticated("Staff User Not Authenticated for given credentials!")
+        if not user.is_staff:
+            raise PermissionDenied(_("Only Allowed for Staffs"))
+        if not user.is_active:
+            raise AuthenticationFailed(_("Staff account is deactivated. Contact Admin."))
+        return user
+
+    def validate(self, attrs):
+        request = self.context['request']
+        requested_by_staff = 'is_staff' in request.data and bool(request.data['is_staff']) == True
+        full_token = request.data.get('full_token')
+
+        if requested_by_staff:
+            # Staff User
+            self.user = self.authenticate_staff_user(request, attrs)
+        else:
+            # Client User
+            self.user = self.authenticate_client_user(request, attrs)
+
+        refresh = self.get_token(self.user, full_token=full_token)
+        data = {}
+        data["refresh"] = str(refresh)
+        data["access"] = str(refresh.access_token)
+
+        self.user.last_login = now()
+        self.user.save(update_fields=['last_login', ])
+
+        data["user"] = UserDetailSerializer(self.user, many=False).data
+        return data
