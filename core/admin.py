@@ -1,6 +1,6 @@
 from django.contrib import admin
 from django.contrib.auth.admin import UserAdmin as AdminUser
-from .models import User, UserPreference
+from .models import User, UserPreference, OTPRecord
 
 class UserPreferenceInline(admin.StackedInline):
     model = UserPreference
@@ -32,3 +32,24 @@ class UserAdmin(AdminUser):
         return obj.is_staff
     staff_status.boolean = True
     
+@admin.register(OTPRecord)
+class OTPRecordAdmin(admin.ModelAdmin):
+    date_hierarchy = 'created_at'
+    ordering = ['-created_at', ]
+    list_display = ('otp_id', 'token', 'number', 'message_id', 'valid', 'used', 'created_at', 'updated_at', )
+    list_filter = ('used', )
+    search_fields = ('token', 'number', )
+
+    def has_add_permission(self, request, obj=None):
+        return False
+
+    def has_delete_permission(self, request, obj=None):
+        return request.user and request.user.is_superuser
+
+    def otp_id(self, obj):
+        return obj.__str__()
+
+    def valid(self, obj):
+        return obj.validate_timeout()
+
+    valid.boolean = True
