@@ -1,0 +1,33 @@
+---
+
+services:
+  postgres:
+    image: postgres:14.0-alpine
+    hostname: postgres
+    container_name: postgres
+    restart: unless-stopped
+    volumes:
+      - pgdata:/var/lib/postgresql/data/
+      - pg_backups:/backups
+    env_file:
+      - ./.env.dev.db
+    ports:
+      - 5432:5432
+    
+  app: &app
+    container_name: app
+    build: .
+    command: python manage.py migrate && python manage.py runserver_plus 0.0.0.0:8000 
+    restart: unless-stopped
+    env_file:
+      - ./.env.dev
+    volumes:
+      - .:/usr/src/app/
+    ports:
+      - 8080:8000
+    depends_on:
+      - postgres
+
+volumes:
+  pgdata:
+  pg_backups:
