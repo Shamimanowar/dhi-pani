@@ -2,7 +2,7 @@
 import os
 from typing import List, Optional, Tuple
 import logging
-from .serializers import JwtTokenObtainPairSerializer, UserCreateSerializer
+from .serializers import JwtTokenObtainPairSerializer, UserCreateSerializer, UserPhoneSerializer
 from django.contrib.auth.models import Permission
 from django.shortcuts import get_object_or_404
 
@@ -40,3 +40,23 @@ class UserCreateAPIView(APIView):
 class JwtTokenObtainPairView(TokenObtainPairView):
     permission_classes = (AllowAny, )
     serializer_class = JwtTokenObtainPairSerializer
+
+
+class SendUserOTP(APIView):
+    queryset = User.objects.all()
+    permission_classes = (AllowAny, )
+    authentication_classes = ()
+    serializer_class = UserPhoneSerializer
+    
+    def post(self, request, *args, **kwargs):
+        serializer = self.serializer_class(data=request.data)
+        
+        serializer.is_valid(raise_exception=True)
+        phone = serializer.validated_data.get('phone')
+        
+        serializer.save()
+        
+        return Response({
+            'detail': _(f"The OTP has been sent to your phone {phone}"),
+        }, status=status.HTTP_201_CREATED)
+        
