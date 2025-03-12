@@ -18,6 +18,7 @@ from .models import User
 from .services import OTPServiceProvider
 from django.db.models import Count, Q, Sum
 from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
+from django.conf import settings
 
 
 logger = logging.getLogger(__name__)
@@ -269,3 +270,28 @@ class JwtTokenObtainPairSerializer(TokenObtainPairSerializer):
 
         data["user"] = UserDetailSerializer(self.user, many=False).data
         return data
+
+
+class UserPhoneSerializer(serializers.Serializer):
+    phone = serializers.RegexField(
+        settings.PHONE_REGEX_PATTERN, 
+        required=True,
+        help_text=_("Enter the phone number"),
+        error_messages = {
+            'invalid': _("Please enter a valid phone number"),
+            "required": _("The phone number is required")
+        }
+    )
+    
+    def create(self, validated_data):
+        phone = validated_data.get('phone')
+        user = User.objects.get(phone=phone)
+        
+        if not user.is_active:
+            raise serializers.ValidationError({
+                'detail': _(f"You are not an active user. Contact {settings.HELPLINE_NUMBER}",)
+            })
+        
+        success, sid = OTPServiceProvider(to_number=phone).send_otp()
+        return success, sid
+    
