@@ -8,7 +8,7 @@ from uuid import uuid4
 from django.contrib.auth.models import AbstractUser, Permission
 from django.utils.translation import gettext_lazy as _
 from .utils import user_logo_upload_path, generate_unique_phone_number
-from .managers import UserManager, ServiceHolderManager, ServiceProviderManager
+from .managers import UserManager
 from extensions import BaseModel
 from django.conf import settings
 
@@ -62,8 +62,8 @@ class User(AbstractUser):
 
     USERNAME_FIELD = 'phone'
     REQUIRED_FIELDS = []
-    service_holder = ServiceHolderManager()
-    service_provider = ServiceProviderManager()
+    # service_holder = ServiceHolderManager()
+    # service_provider = ServiceProviderManager()
     objects = UserManager()
     
     def __str__(self):

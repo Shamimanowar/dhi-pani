@@ -1,4 +1,3 @@
-
 from django.conf import settings
 from django.contrib.auth.models import BaseUserManager
 from django.utils.translation import gettext_lazy as _
@@ -49,11 +48,20 @@ class UserManager(BaseUserManager):
 
         return self._create_user(email, password, **extra_fields)
 
+#     def get_by_natural_key(self, name):
+#         return self.get(name=name)
 
-class ServiceHolderManager(models.Manager):
-    def get_queryset(self):
-        return super().get_queryset().filter(user_type='SH')
 
-class ServiceProviderManager(models.Manager):
-    def get_queryset(self):
-        return super().get_queryset().filter(user_type='SP')
+# class ServiceHolderManager(UserManager):
+#     def get_queryset(self):
+#         return super().get_queryset().filter(user_type='SH')
+
+#     def get_by_natural_key(self, name):
+#         return self.get(name=name)
+
+# class ServiceProviderManager(UserManager):
+#     def get_queryset(self):
+#         return super().get_queryset().filter(user_type='SP')
+
+#     def get_by_natural_key(self, name):
+#         return self.get(name=name)
