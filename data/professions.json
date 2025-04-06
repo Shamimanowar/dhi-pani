@@ -1,0 +1,62 @@
+[
+    {
+        "name": "Architect",
+        "description": "A designer of buildings and structures, ensuring functionality and aesthetics."
+    },
+    {
+        "name": "Artist",
+        "description": "A creative individual who expresses ideas and emotions through various mediums like painting, music, or writing."
+    },
+    {
+        "name": "Chef",
+        "description": "A culinary professional who creates and prepares meals with expertise."
+    },
+    {
+        "name": "Engineer",
+        "description": "A professional who designs, builds, and maintains systems, structures, or machines."
+    },
+    {
+        "name": "Entrepreneur",
+        "description": "A business-minded individual who starts and manages ventures with innovation and risk."
+    },
+    {
+        "name": "Healthcare Worker",
+        "description": "A dedicated professional who provides care and support to patients."
+    },
+    {
+        "name": "Lawyer",
+        "description": "A legal expert who advises clients and represents them in legal matters."
+    },
+    {
+        "name": "Office Worker",
+        "description": "An individual who contributes to administrative or organizational tasks in a workplace."
+    },
+    {
+        "name": "Pilot",
+        "description": "A trained aviator who operates aircraft and ensures passenger safety during flights."
+    },
+    {
+        "name": "Professional Driver",
+        "description": "An expert in safely operating vehicles to transport goods or passengers."
+    },
+    {
+        "name": "Scientist",
+        "description": "A researcher who investigates and discovers new knowledge in various fields."
+    },
+    {
+        "name": "Skilled Laborer",
+        "description": "A professional who works with specialized skills in various industries."
+    },
+    {
+        "name": "Student",
+        "description": "An individual actively engaged in learning and personal development."
+    },
+    {
+        "name": "Teacher",
+        "description": "An educator who imparts knowledge and skills to students in various subjects."
+    },
+    {
+        "name": "Textile Artisan",
+        "description": "A professional skilled in creating and producing fabric and related products."
+    }
+]
