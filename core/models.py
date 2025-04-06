@@ -19,9 +19,9 @@ from faker import Factory as FakerFactory
 faker_en = FakerFactory.create('en')
 
 
-class Proffession(BaseModel):
+class Profession(BaseModel):
     name = models.CharField(_("Your proffession"), max_length=100, help_text=_("Name of the profession"))
-
+    
     description = models.TextField(_("Tell us something about your proffession"), blank=True, null=True, help_text=_("Description of the profession"))
 
     def __str__(self):
@@ -74,7 +74,7 @@ class User(AbstractUser):
     
     gender = models.CharField(_("Gender"), max_length=10, choices=GENDER_CHOICES, blank=True, null=True, help_text=_("Your gender"), default=None)
 
-    proffession = models.ForeignKey(Proffession, verbose_name=_("Proffession"), on_delete=models.SET_NULL, null=True, blank=True, related_name='users', help_text=_("Your proffession"))
+    profession = models.ForeignKey(Profession, verbose_name=_("Profession"), on_delete=models.SET_NULL, null=True, blank=True, related_name='users', help_text=_("Your profession"))
     
     checked_consent = models.BooleanField(_("Checked Consent"), default=False, help_text=_("Agreed to terms of use consent on sign up"))
 
