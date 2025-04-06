@@ -19,6 +19,15 @@ from faker import Factory as FakerFactory
 faker_en = FakerFactory.create('en')
 
 
+class Proffession(BaseModel):
+    name = models.CharField(_("Your proffession"), max_length=100, help_text=_("Name of the profession"))
+
+    description = models.TextField(_("Tell us something about your proffession"), blank=True, null=True, help_text=_("Description of the profession"))
+
+    def __str__(self):
+        return self.name
+
+
 class User(AbstractUser):
     
     SERVICE_HOLDER = 'SH'
@@ -26,6 +35,16 @@ class User(AbstractUser):
     USER_TYPE_CHOICES = [
         (SERVICE_HOLDER, 'Service Holder'),
         (SERVICE_PROVIDER, 'Service Provider'),
+    ]
+    
+    # Gender choices
+    MALE = "male"
+    FEMALE = "female"
+    OTHER = "other"
+    GENDER_CHOICES = [
+        (MALE, "Male"),
+        (FEMALE, "Female"),
+        (OTHER, "Other"),
     ]
     
     
@@ -52,8 +71,12 @@ class User(AbstractUser):
     personal_id = models.CharField(max_length=10, blank=True, null=True, db_index=True, help_text=_("Your National ID number"))
 
     date_of_birth = models.DateField(_("Date of Birth"), auto_now=False, auto_now_add=False, blank=True, null=True, default=None, help_text=_("Date of Birth"))
+    
+    gender = models.CharField(_("Gender"), max_length=10, choices=GENDER_CHOICES, blank=True, null=True, help_text=_("Your gender"), default=None)
 
-    checked_consent = models.BooleanField(_("Checked Consent"), default=False, help_text="Agreed to terms of use consent on sign up")
+    proffession = models.ForeignKey(Proffession, verbose_name=_("Proffession"), on_delete=models.SET_NULL, null=True, blank=True, related_name='users', help_text=_("Your proffession"))
+    
+    checked_consent = models.BooleanField(_("Checked Consent"), default=False, help_text=_("Agreed to terms of use consent on sign up"))
 
     user_type = models.CharField(max_length=4, choices=USER_TYPE_CHOICES, default=SERVICE_HOLDER, help_text=_("Specify if the user is a service holder or service provider"))
 
