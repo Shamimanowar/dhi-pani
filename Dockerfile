@@ -57,15 +57,18 @@ RUN mkdir -p static/ media/ logs/ \
     && chmod -R 777 static/ media/ logs/
 
 # Change ownership of the entire application directory to ironbase user
-# USER root
-# RUN chown -R ironbase:ironbase $APP_HOME
+USER root
+RUN chown -R ironbase:ironbase $APP_HOME
 
 USER ironbase
 
 # prep entrypoint script
-# RUN sed -i 's/\r$//g' entrypoint.sh
-# RUN chmod +x entrypoint.sh
+RUN sed -i 's/\r$//g' entrypoint.sh
+RUN chmod +x entrypoint.sh
 
 # run entrypoint.sh
 # ENTRYPOINT ["/usr/src/app/entrypoint.sh"]
-CMD ["python3", "manage.py", "runserver_plus", "0.0.0.0:8000"]
+# CMD ["python3", "manage.py", "runserver_plus", "0.0.0.0:8000"]
+
+# run entrypoint.sh
+ENTRYPOINT ["/usr/src/app/entrypoint.sh"]
