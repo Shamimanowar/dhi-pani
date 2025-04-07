@@ -30,6 +30,7 @@ RUN apt-get update \
 
 # install build dependencies
 RUN pip install --upgrade pip
+RUN pip install setuptools
 
 RUN pip install "poetry==$POETRY_VERSION"
 RUN poetry config virtualenvs.create false
@@ -49,7 +50,7 @@ RUN poetry install --no-root
 # Running as non-root user:
 RUN adduser --system --group ironbase
 
-# copy project
+# copy project 
 COPY . .
 
 # create the appropriate ext directories and set permissions
