@@ -182,6 +182,28 @@ structlog.configure(
     cache_logger_on_first_use=True,
 )
 
+# REDIS
+REDIS_HOST = os.environ.get('REDIS_HOST', 'redis')
+REDIS_PORT = os.environ.get('REDIS_PORT', 6379)
+REDIS_PASSWORD = os.environ.get('REDIS_PASSWORD', 'TEST_PASSWD')
+REDIS_URL = f"redis://default:{REDIS_PASSWORD}@{REDIS_HOST}:{REDIS_PORT}"
+
+# Caching
+CACHES = {
+    'default': {
+        'BACKEND': 'django_redis.cache.RedisCache',#'django.core.cache.backends.locmem.LocMemCache',
+        "LOCATION": f"{REDIS_URL}/0",
+        "OPTIONS": {
+            "CLIENT_CLASS": "django_redis.client.DefaultClient"
+        },
+        "KEY_PREFIX": "ironbase"
+    },
+}
+
+SESSION_ENGINE = "django.contrib.sessions.backends.cache"
+SESSION_CACHE_ALIAS = "default"
+DEFAULT_CACHE_TTL = 60 * 1 # 1 min
+LONG_CACHE_TTL = 60 * 15 # 15 mins
 
 LANGUAGES = [
     ('en', _('English')),
@@ -189,10 +211,11 @@ LANGUAGES = [
 ]
 
 TOTP_TIMEOUT_SECONDS = 180
+SIGNUP_CACHE_TTL = TOTP_TIMEOUT_SECONDS # 3 mins
 CHOSEN_SMS_PROVIDER = 'twilio'
 OTP_SALT = 'O3H4HHR2DW4K25D4V52GKLHAWA46SMQB'
 TEST_CLIENT_OTP = '1111'
-HELPLINE_NUMBER = '+880'
+HELPLINE_NUMBER = '+880 1793-941541'
 
 PHONE_REGEX_PATTERN = r'^(\+8801[3-9]\d{8}|01[3-9]\d{8})$'
 NON_STAFF_PHONE_REGEX_PATTERN = r'^(\+8801[3-9]\d{8}|01[3-9]\d{8})$'
