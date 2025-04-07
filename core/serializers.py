@@ -19,7 +19,8 @@ from .services import OTPServiceProvider
 from django.db.models import Count, Q, Sum
 from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
 from django.conf import settings
-
+from django.views.decorators.cache import cache_page
+from django.core.cache import cache
 
 logger = logging.getLogger(__name__)
 
@@ -72,7 +73,6 @@ class UserCreateSerializer(serializers.ModelSerializer):
     def validate(self, data):
         user_is_staff = data.get('is_staff')
         phone = data.get('phone')
-        email = data.get('email')
 
         pattern = settings.NON_STAFF_PHONE_REGEX_PATTERN if not user_is_staff else settings.PHONE_REGEX_PATTERN
 
@@ -142,14 +142,17 @@ class UserCreateSerializer(serializers.ModelSerializer):
             msg = _('Did not receive OTP? Please click on the Resend OTP button')
             logger.exception(msg)
             raise serializers.ValidationError({ 'detail': msg })
-            
+          
         try:
-            user = User.objects.create_user(**validated_data)
-
-        except IntegrityError as ex:
-            # unique phone number key throwing error in case of duplicated phone
-            logger.info(f"Error while creating user : {ex.__str__()}")
-            raise PermissionDenied(self.EXISTS_BY_PHONE_MSG)
+            # user = User.objects.create_user(**validated_data)
+            # Cache the user data instead of saving to the main database
+            cache_key = f"user_signup_{phone}" # ! unify the cache key by unifying the phone number later
+            cache_data = {
+                "validated_data": validated_data,
+                "otp_sent": phone_validated,
+            }
+            cache.set(cache_key, cache_data, timeout=settings.SIGNUP_CACHE_TTL)  # Cache for a few minutes
+            logger.info(f"Cached user data for phone: {phone}")
         
         except Exception as ex:
             msg = ex.__str__()
@@ -160,12 +163,12 @@ class UserCreateSerializer(serializers.ModelSerializer):
             })
         
         
-        if phone_validated:
-            user.mark_phone_verified()
+        # if phone_validated:
+        #     user.mark_phone_verified()
         
         # send_notification_on_user_signup
 
-        return user
+        return {}
 
 
 class JwtTokenObtainPairSerializer(TokenObtainPairSerializer):
@@ -201,13 +204,12 @@ class JwtTokenObtainPairSerializer(TokenObtainPairSerializer):
         # Add phone number change functionalities
         # change_phone = request.data.get('change_phone', False)
 
-        user = User.objects.filter(is_staff=False, phone=phone).first()
-        if not user:
-            raise NotFound(_("User Not Found for {phone}").format(phone=phone))
-        
-
+        # user = User.objects.filter(is_staff=False, phone=phone).first()
+        # if not user:
+        #     raise NotFound(_("User Not Found for {phone}").format(phone=phone))
+            
         try:
-            OTPServiceProvider(phone).verify_otp(otp)
+            user = OTPServiceProvider(phone).verify_otp(otp)
         except Exception as ex:
             msg = ex.__str__()
             logger.info(msg)

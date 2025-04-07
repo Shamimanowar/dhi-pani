@@ -5,6 +5,7 @@ import random
 import time
 from abc import ABC, abstractmethod
 from django.contrib.auth.backends import BaseBackend
+from django.db import IntegrityError
 from .models import User, UserPreference
 from django.utils.translation import get_language
 from django.utils.translation import gettext_lazy as _
@@ -18,6 +19,10 @@ from .utils import generate_totp
 from .models import OTPRecord
 from datetime import date, datetime, timedelta, timezone
 from enum import Enum
+from django.core.cache import cache
+from rest_framework.exceptions import (AuthenticationFailed, NotAuthenticated,
+                                       NotFound, PermissionDenied,
+                                       ValidationError)
 
 
 logger = logging.getLogger(__name__)
@@ -235,7 +240,27 @@ class OTPServiceProvider(BaseMessageProvider):
         # make user verified if already not
         user = User.objects.filter(phone=self.number).first()
         if not user:
-            return
+            user_data = cache.get(f"user_signup_{self.number}").get("validated_data")
+            if not user_data:
+                raise Exception(_("User Not Found for {phone}").format(phone=self.number))
+            
+            try:
+                user = User.objects.create_user(**user_data)
+            except IntegrityError as ex:
+                # unique phone number key throwing error in case of duplicated phone
+                logger.info(f"Error while creating user : {ex.__str__()}")
+                raise PermissionDenied(self.EXISTS_BY_PHONE_MSG)
+            
+            except Exception as ex:
+                msg = ex.__str__()
+                logger.exception(msg)
+
+                raise ValidationError({
+                    'phone': [ msg ]
+                })
+            
+            logger.info(
+                f"From Cache : user created with phone number {self.number}")
 
         user.mark_otp_verified()
         logger.info(f"User with ID {user.id} is marked OTP Verified")
@@ -249,4 +274,5 @@ class OTPServiceProvider(BaseMessageProvider):
 
         user.mark_active()
         logger.info(f"User with ID {user.id} is marked Active")
+        return user
 
