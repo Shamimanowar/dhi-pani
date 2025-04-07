@@ -14,7 +14,7 @@ from rest_framework.exceptions import (AuthenticationFailed, NotAuthenticated,
                                        NotFound, PermissionDenied,
                                        ValidationError)
 
-from .models import User
+from .models import User, Profession, UserPreference, OTPRecord
 from .services import OTPServiceProvider
 from django.db.models import Count, Q, Sum
 from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
@@ -24,17 +24,22 @@ from django.core.cache import cache
 
 logger = logging.getLogger(__name__)
 
+
+class ProfessionSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Profession
+        fields = ('id', 'name', 'description', )
+
+class UserPreferenceSerializer(serializers.ModelSerializer):
+    language = serializers.CharField(source='locale', read_only=True)
+    class Meta:
+        model = UserPreference
+        fields = ('id', 'language', 'sms_enabled', 'whatsapp_enabled', 'mail_enabled',)
+
 class UserLightSerializer(serializers.ModelSerializer):
     class Meta:
         model = User
         fields = ('id', 'name', 'name_en', 'phone', 'email', 'personal_id', 'is_staff', )
-
-class UserDetailSerializer(serializers.ModelSerializer):
-    class Meta:
-        model = User
-        fields = (
-            'id', 'name', 'name_en', 'user_type', 'groups', 'phone', 'email', 'date_of_birth', 
-            'personal_id', 'is_superuser', 'is_staff', 'is_active', )
         
 
 class UserCreateSerializer(serializers.ModelSerializer):
@@ -210,6 +215,7 @@ class JwtTokenObtainPairSerializer(TokenObtainPairSerializer):
             
         try:
             user = OTPServiceProvider(phone).verify_otp(otp)
+            logger.info(f"User found for phone: {phone} - {user}")
         except Exception as ex:
             msg = ex.__str__()
             logger.info(msg)
@@ -297,3 +303,32 @@ class UserPhoneSerializer(serializers.Serializer):
         success, sid = OTPServiceProvider(to_number=phone).send_otp()
         return success, sid
     
+class UserUpdateSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = User
+        fields = ('name', 'name_en', 'first_name', 'last_name', 'email', 'gender', 'profession', 'avatar', 'checked_consent', 'user_type', 'profession', )
+        
+        def update(self, instance, validated_data):
+            new_email = validated_data.get('email')
+
+            if new_email and new_email.strip():
+                if new_email != instance.email and instance.is_mail_verified:
+                    validated_data['is_mail_verified'] = False
+
+            instance = super().update(instance, validated_data)
+
+            return instance
+
+
+    def to_representation(self, instance):
+        data = super().to_representation(instance)
+        data['profession'] = ProfessionSerializer(instance.profession).data
+        
+        return data
+
+class UserDetailSerializer(serializers.ModelSerializer):
+    profession = ProfessionSerializer(many=False, read_only=True)
+    preference = UserPreferenceSerializer(many=False, read_only=True)
+    class Meta:
+        model = User
+        exclude = ('username', 'password', 'is_superuser', 'is_staff', 'is_active', 'last_login', )

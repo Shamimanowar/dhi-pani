@@ -269,10 +269,8 @@ class OTPServiceProvider(BaseMessageProvider):
         logger.info(
             f"OTP Entry with ID {otp_entry.id} --> Token : {otp_entry.token} is marked as used")
 
-        if user.is_active:
-            return
-
-        user.mark_active()
-        logger.info(f"User with ID {user.id} is marked Active")
+        if not user.is_active:
+            user.mark_active()
+            logger.info(f"User with ID {user.id} is marked Active")
+        
         return user
-

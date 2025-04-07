@@ -2,7 +2,7 @@
 import os
 from typing import List, Optional, Tuple
 import logging
-from .serializers import JwtTokenObtainPairSerializer, UserCreateSerializer, UserPhoneSerializer
+from .serializers import JwtTokenObtainPairSerializer, UserCreateSerializer, UserPhoneSerializer, UserUpdateSerializer, UserDetailSerializer, ProfessionSerializer
 from django.contrib.auth.models import Permission
 from django.shortcuts import get_object_or_404
 
@@ -16,7 +16,7 @@ from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework import status, generics
 
-from .models import User
+from .models import User, Profession
 
 class UserCreateAPIView(APIView):
     queryset = User.objects.all()
@@ -59,4 +59,32 @@ class SendUserOTP(APIView):
         return Response({
             'detail': _(f"The OTP has been sent to your phone {phone}"),
         }, status=status.HTTP_201_CREATED)
-        
+
+
+class UserRetrieveUpdateAPIView(generics.RetrieveUpdateAPIView):
+    
+    queryset = User.objects.all()
+    permission_classes = (IsAuthenticated, )
+    serializer_class = UserUpdateSerializer
+    
+    def get_object(self):
+        return self.request.user
+    
+    def get(self, request, *args, **kwargs):
+        user = self.get_object()
+        serializer = UserDetailSerializer(user)
+        return Response(serializer.data)
+
+    def patch(self, request, *args, **kwargs):
+        user = self.get_object()
+        serializer = self.serializer_class(user, data=request.data, partial=True)
+        serializer.is_valid(raise_exception=True)
+        serializer.save()
+        return Response(serializer.data)
+    
+
+class UserProfessionsAPIView(generics.ListAPIView):
+    queryset = Profession.objects.all()
+    serializer_class = ProfessionSerializer
+    permission_classes = (IsAuthenticated, )
+    
