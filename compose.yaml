@@ -42,6 +42,33 @@ services:
       - postgres
       - redis
 
+  dramatiq:
+    <<: *app
+    container_name: dramatiq
+    command: python manage.py rundramatiq
+    ports: []
+    depends_on:
+      - redis
+
+  periodiq:
+    <<: *app
+    container_name: periodiq
+    command: python manage.py runperiodiq
+    ports: []
+    depends_on:
+      - dramatiq
+
+  db-backup:
+    container_name: db-backup
+    image: tiredofit/db-backup
+    restart: always
+    volumes:
+      - ./backups:/backup
+    env_file:
+      - ./.env.dev.db
+    links:
+      - postgres
+
 volumes:
   pgdata:
   pg_backups:

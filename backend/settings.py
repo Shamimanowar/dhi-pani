@@ -1,5 +1,6 @@
 
 
+from datetime import timedelta
 from pathlib import Path
 import os
 from django.utils.translation import gettext_lazy as _
@@ -42,7 +43,9 @@ INSTALLED_APPS = [
     # custom app modules
     'core',
     
-    # configurations
+    # task queue
+    'django_dramatiq',
+    'django_periodiq',
     
     # for run server plus
     'django_extensions',
@@ -275,3 +278,40 @@ REST_FRAMEWORK = {
     'DEFAULT_PAGINATION_CLASS': 'rest_framework.pagination.LimitOffsetPagination',
     'PAGE_SIZE': 20
 }
+
+
+
+# Dramatiq
+DRAMATIQ_BROKER = {
+    "BROKER": 'dramatiq.brokers.redis.RedisBroker',
+    "OPTIONS": {
+        "url": REDIS_URL,
+    },
+    "MIDDLEWARE": [
+        "dramatiq.middleware.Prometheus",
+        "dramatiq.middleware.AgeLimit",
+        "dramatiq.middleware.TimeLimit",
+        "dramatiq.middleware.Callbacks",
+        "dramatiq.middleware.Retries",
+        "django_dramatiq.middleware.DbConnectionsMiddleware",
+        "django_dramatiq.middleware.AdminMiddleware",
+
+        # periodiq middleware
+        "periodiq.PeriodiqMiddleware",
+    ]
+}
+DRAMATIQ_TASKS_DATABASE = "default"
+DRAMATIQ_RESULT_BACKEND = {
+    "BACKEND": "dramatiq.results.backends.redis.RedisBackend",
+    "BACKEND_OPTIONS": {
+        "url": REDIS_URL,
+    },
+    "MIDDLEWARE_OPTIONS": {
+        "result_ttl": 1000 * 60 * 10 # Store the results of tasks for 10 mins
+    }
+}
+DRAMATIQ_AUTODISCOVER_MODULES = ["tasks", "services"]
+
+# Periodiq
+PERIODIQ_SKIP_DELAY = 300 # 5 mins
+# If Periodiq restarts or experiences downtime, it will skip running tasks that were supposed to execute within the last 5 minutes.

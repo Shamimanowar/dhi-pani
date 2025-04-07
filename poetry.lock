@@ -8,7 +8,7 @@ python-versions = ">=3.9"
 
 [[package]]
 name = "aiohttp"
-version = "3.11.13"
+version = "3.11.16"
 description = "Async http client/server framework (asyncio)"
 category = "main"
 optional = false
@@ -81,7 +81,7 @@ python-versions = ">=2.7, !=3.0.*, !=3.1.*, !=3.2.*, !=3.3.*"
 
 [[package]]
 name = "attrs"
-version = "25.1.0"
+version = "25.3.0"
 description = "Classes Without Boilerplate"
 category = "main"
 optional = false
@@ -91,7 +91,7 @@ python-versions = ">=3.8"
 benchmark = ["cloudpickle", "hypothesis", "mypy (>=1.11.1)", "pympler", "pytest-codspeed", "pytest-mypy-plugins", "pytest-xdist", "pytest (>=4.3.0)"]
 cov = ["cloudpickle", "coverage[toml] (>=5.3)", "hypothesis", "mypy (>=1.11.1)", "pympler", "pytest-mypy-plugins", "pytest-xdist", "pytest (>=4.3.0)"]
 dev = ["cloudpickle", "hypothesis", "mypy (>=1.11.1)", "pre-commit-uv", "pympler", "pytest-mypy-plugins", "pytest-xdist", "pytest (>=4.3.0)"]
-docs = ["cogapp", "furo", "myst-parser", "sphinx", "sphinx-notfound-page", "sphinxcontrib-towncrier", "towncrier (<24.7)"]
+docs = ["cogapp", "furo", "myst-parser", "sphinx", "sphinx-notfound-page", "sphinxcontrib-towncrier", "towncrier"]
 tests = ["cloudpickle", "hypothesis", "mypy (>=1.11.1)", "pympler", "pytest-mypy-plugins", "pytest-xdist", "pytest (>=4.3.0)"]
 tests-mypy = ["mypy (>=1.11.1)", "pytest-mypy-plugins"]
 
@@ -121,20 +121,35 @@ python-versions = "!=3.0.*,!=3.1.*,!=3.2.*,!=3.3.*,!=3.4.*,!=3.5.*,!=3.6.*,>=2.7
 
 [[package]]
 name = "django"
-version = "5.1.7"
+version = "5.2"
 description = "A high-level Python web framework that encourages rapid development and clean, pragmatic design."
 category = "main"
 optional = false
 python-versions = ">=3.10"
 
 [package.dependencies]
-asgiref = ">=3.8.1,<4"
+asgiref = ">=3.8.1"
 sqlparse = ">=0.3.1"
 tzdata = {version = "*", markers = "sys_platform == \"win32\""}
 
 [package.extras]
 argon2 = ["argon2-cffi (>=19.1.0)"]
 bcrypt = ["bcrypt"]
+
+[[package]]
+name = "django-dramatiq"
+version = "0.13.0"
+description = "A Django app for Dramatiq."
+category = "main"
+optional = false
+python-versions = ">=3.9"
+
+[package.dependencies]
+django = ">=4.2"
+dramatiq = ">=1.11"
+
+[package.extras]
+dev = ["flake8", "flake8-quotes", "isort", "pytest", "pytest-cov", "pytest-django", "twine"]
 
 [[package]]
 name = "django-extensions"
@@ -170,6 +185,18 @@ python-versions = ">=3.8"
 django = ">=4.2"
 
 [[package]]
+name = "django-periodiq"
+version = "0.3.0"
+description = "A Django app for Periodiq."
+category = "main"
+optional = false
+python-versions = ">=3.7"
+
+[package.dependencies]
+django-dramatiq = ">=0.11.0"
+periodiq = "*"
+
+[[package]]
 name = "django-redis"
 version = "5.4.0"
 description = "Full featured redis cache backend for Django."
@@ -186,11 +213,11 @@ hiredis = ["redis[hiredis] (>=3,!=4.0.0,!=4.0.1)"]
 
 [[package]]
 name = "djangorestframework"
-version = "3.15.2"
+version = "3.16.0"
 description = "Web APIs for Django, made easy."
 category = "main"
 optional = false
-python-versions = ">=3.8"
+python-versions = ">=3.9"
 
 [package.dependencies]
 django = ">=4.2"
@@ -215,6 +242,27 @@ doc = ["Sphinx (>=1.6.5,<2)", "sphinx_rtd_theme (>=0.1.9)"]
 dev = ["pytest-watch", "wheel", "twine", "ipython", "cryptography", "freezegun", "pytest-cov", "pytest-django", "pytest-xdist", "pytest", "tox", "ruff", "yesqa", "pyupgrade", "pre-commit", "Sphinx (>=1.6.5,<2)", "sphinx_rtd_theme (>=0.1.9)", "python-jose (==3.3.0)"]
 python-jose = ["python-jose (==3.3.0)"]
 crypto = ["cryptography (>=3.3.1)"]
+
+[[package]]
+name = "dramatiq"
+version = "1.17.1"
+description = "Background Processing for Python 3."
+category = "main"
+optional = false
+python-versions = ">=3.8"
+
+[package.dependencies]
+prometheus-client = ">=0.2"
+redis = {version = ">=2.0,<6.0", optional = true, markers = "extra == \"redis\""}
+
+[package.extras]
+all = ["gevent (>=1.1)", "pika (>=1.0,<2.0)", "redis (>=2.0,<6.0)", "watchdog (>=4.0)", "watchdog-gevent (>=0.2)", "pylibmc (>=1.5,<2.0)"]
+dev = ["gevent (>=1.1)", "pika (>=1.0,<2.0)", "redis (>=2.0,<6.0)", "watchdog (>=4.0)", "watchdog-gevent (>=0.2)", "pylibmc (>=1.5,<2.0)", "alabaster", "sphinx", "sphinxcontrib-napoleon", "flake8", "flake8-bugbear", "flake8-quotes", "isort", "mypy", "bumpversion", "hiredis", "twine", "wheel", "pytest", "pytest-benchmark", "pytest-cov", "tox"]
+gevent = ["gevent (>=1.1)"]
+memcached = ["pylibmc (>=1.5,<2.0)"]
+rabbitmq = ["pika (>=1.0,<2.0)"]
+redis = ["redis (>=2.0,<6.0)"]
+watch = ["watchdog (>=4.0)", "watchdog-gevent (>=0.2)"]
 
 [[package]]
 name = "faker"
@@ -272,11 +320,11 @@ python-versions = ">=3.9"
 
 [[package]]
 name = "multidict"
-version = "6.1.0"
+version = "6.3.2"
 description = "multidict implementation"
 category = "main"
 optional = false
-python-versions = ">=3.8"
+python-versions = ">=3.9"
 
 [package.dependencies]
 typing-extensions = {version = ">=4.1.0", markers = "python_version < \"3.11\""}
@@ -290,17 +338,45 @@ optional = false
 python-versions = ">=3.8"
 
 [[package]]
+name = "pendulum"
+version = "3.0.0"
+description = "Python datetimes made easy"
+category = "main"
+optional = false
+python-versions = ">=3.8"
+
+[package.dependencies]
+python-dateutil = ">=2.6"
+tzdata = ">=2020.1"
+
+[package.extras]
+test = ["time-machine (>=2.6.0)"]
+
+[[package]]
+name = "periodiq"
+version = "0.13.0"
+description = "Simple Scheduler for Dramatiq Task Queue"
+category = "main"
+optional = false
+python-versions = "<4.0,>=3.6"
+
+[package.dependencies]
+dramatiq = ">=1.5,<2.0"
+pendulum = ">=2.0,<4"
+
+[[package]]
 name = "pillow"
-version = "11.1.0"
+version = "11.2.0"
 description = "Python Imaging Library (Fork)"
 category = "main"
 optional = false
 python-versions = ">=3.9"
 
 [package.extras]
-docs = ["furo", "olefile", "sphinx (>=8.1)", "sphinx-copybutton", "sphinx-inline-tabs", "sphinxext-opengraph"]
+docs = ["furo", "olefile", "sphinx (>=8.2)", "sphinx-copybutton", "sphinx-inline-tabs", "sphinxext-opengraph"]
 fpx = ["olefile"]
 mic = ["olefile"]
+test-arrow = ["pyarrow"]
 tests = ["check-manifest", "coverage (>=7.4.2)", "defusedxml", "markdown2", "olefile", "packaging", "pyroma", "pytest", "pytest-cov", "pytest-timeout", "trove-classifiers (>=2024.10.12)"]
 typing = ["typing-extensions"]
 xmp = ["defusedxml"]
@@ -317,8 +393,19 @@ python-versions = ">=2.7, !=3.0.*, !=3.1.*, !=3.2.*, !=3.3.*"
 dev = ["pre-commit", "tox"]
 
 [[package]]
+name = "prometheus-client"
+version = "0.21.1"
+description = "Python client for the Prometheus monitoring system."
+category = "main"
+optional = false
+python-versions = ">=3.8"
+
+[package.extras]
+twisted = ["twisted"]
+
+[[package]]
 name = "propcache"
-version = "0.3.0"
+version = "0.3.1"
 description = "Accelerated property cache"
 category = "main"
 optional = false
@@ -388,6 +475,17 @@ checkqa-mypy = ["mypy (==v0.761)"]
 testing = ["argcomplete", "hypothesis (>=3.56)", "mock", "nose", "requests", "xmlschema"]
 
 [[package]]
+name = "python-dateutil"
+version = "2.9.0.post0"
+description = "Extensions to the standard Python datetime module"
+category = "main"
+optional = false
+python-versions = "!=3.0.*,!=3.1.*,!=3.2.*,>=2.7"
+
+[package.dependencies]
+six = ">=1.5"
+
+[[package]]
 name = "python-slugify"
 version = "8.0.4"
 description = "A Python slugify application that also handles Unicode"
@@ -435,6 +533,14 @@ socks = ["PySocks (>=1.5.6,!=1.5.7)"]
 use-chardet-on-py3 = ["chardet (>=3.0.2,<6)"]
 
 [[package]]
+name = "six"
+version = "1.17.0"
+description = "Python 2 and 3 compatibility utilities"
+category = "main"
+optional = false
+python-versions = "!=3.0.*,!=3.1.*,!=3.2.*,>=2.7"
+
+[[package]]
 name = "sqlparse"
 version = "0.5.3"
 description = "A non-validating SQL parser."
@@ -473,7 +579,7 @@ python-versions = "*"
 
 [[package]]
 name = "twilio"
-version = "9.5.0"
+version = "9.5.1"
 description = "Twilio API client and TwiML generator"
 category = "main"
 optional = false
@@ -487,7 +593,7 @@ requests = ">=2.0.0"
 
 [[package]]
 name = "typing-extensions"
-version = "4.12.2"
+version = "4.13.1"
 description = "Backported and Experimental Type Hints for Python 3.8+"
 category = "main"
 optional = false
@@ -495,7 +601,7 @@ python-versions = ">=3.8"
 
 [[package]]
 name = "tzdata"
-version = "2025.1"
+version = "2025.2"
 description = "Provider of IANA time zone data"
 category = "main"
 optional = false
@@ -539,7 +645,7 @@ watchdog = ["watchdog (>=2.3)"]
 
 [[package]]
 name = "yarl"
-version = "1.18.3"
+version = "1.19.0"
 description = "Yet another URL library"
 category = "main"
 optional = false
@@ -548,12 +654,12 @@ python-versions = ">=3.9"
 [package.dependencies]
 idna = ">=2.0"
 multidict = ">=4.0"
-propcache = ">=0.2.0"
+propcache = ">=0.2.1"
 
 [metadata]
 lock-version = "1.1"
 python-versions = "^3.10"
-content-hash = "b4474662a6289746ca1993cba5d459bb69f98cd72daf018c8099f25677e26abe"
+content-hash = "f99c171c2b98d4e763689708f24a61a7fd97e0dea11c75677fb0be02a837a6fe"
 
 [metadata.files]
 aiohappyeyeballs = []
@@ -568,12 +674,15 @@ certifi = []
 charset-normalizer = []
 colorama = []
 django = []
+django-dramatiq = []
 django-extensions = []
 django-filter = []
 django-jazzmin = []
+django-periodiq = []
 django-redis = []
 djangorestframework = []
 djangorestframework-simplejwt = []
+dramatiq = []
 faker = []
 frozenlist = []
 idna = []
@@ -582,17 +691,22 @@ markupsafe = []
 more-itertools = []
 multidict = []
 packaging = []
+pendulum = []
+periodiq = []
 pillow = []
 pluggy = []
+prometheus-client = []
 propcache = []
 psycopg2-binary = []
 py = []
 pyjwt = []
 pyotp = []
 pytest = []
+python-dateutil = []
 python-slugify = []
 redis = []
 requests = []
+six = []
 sqlparse = []
 structlog = []
 text-unidecode = []
