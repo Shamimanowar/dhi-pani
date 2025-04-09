@@ -2,7 +2,9 @@
 import os
 from typing import List, Optional, Tuple
 import logging
-from .serializers import JwtTokenObtainPairSerializer, UserCreateSerializer, UserPhoneSerializer, UserUpdateSerializer, UserDetailSerializer, ProfessionSerializer
+
+from django.conf import settings
+from .serializers import JwtTokenObtainPairSerializer, UserCreateSerializer, UserPhoneSerializer, UserPreferenceSerializer, UserUpdateSerializer, UserDetailSerializer, ProfessionSerializer
 from django.contrib.auth.models import Permission
 from django.shortcuts import get_object_or_404
 
@@ -16,7 +18,31 @@ from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework import status, generics
 
-from .models import User, Profession
+from .models import User, Profession, UserPreference
+from extensions.utilities import get_obj_list_from_choices
+
+logger = logging.getLogger(__name__)
+
+
+class SettingsAPIView(APIView):
+    permission_classes = (AllowAny, )
+    authentication_classes = ()
+    
+    def get(self, request, *args, **kwargs):
+        
+        response = {
+            "app_version": settings.APP_VERSION,
+            "app_name": settings.APP_NAME,
+            "app_env": settings.APP_ENV,
+            "app_domain": settings.APP_DOMAIN,
+            "languages": settings.LANGUAGES,
+            
+            "professions": ProfessionSerializer(Profession.objects.all(), many=True).data,
+            "gender": get_obj_list_from_choices(User.GENDER_CHOICES),
+            "user_types": get_obj_list_from_choices(User.USER_TYPE_CHOICES),
+            
+        }
+        return Response(response, status=status.HTTP_200_OK)
 
 class UserCreateAPIView(APIView):
     queryset = User.objects.all()
@@ -82,9 +108,16 @@ class UserRetrieveUpdateAPIView(generics.RetrieveUpdateAPIView):
         serializer.save()
         return Response(serializer.data)
     
-
-class UserProfessionsAPIView(generics.ListAPIView):
-    queryset = Profession.objects.all()
-    serializer_class = ProfessionSerializer
+    
+class UserPreferenceRetrieUpdateAPIView(generics.RetrieveUpdateAPIView):
+    queryset = User.objects.all()
+    serializer_class = UserPreferenceSerializer
     permission_classes = (IsAuthenticated, )
     
+    def patch(self, request, pk, *args, **kwargs):
+        user = self.queryset.get(pk=pk)
+        serializer = self.serializer_class(user.preference, data=request.data, partial=True)
+        serializer.is_valid(raise_exception=True)
+        serializer.save()
+        
+        return Response(serializer.data)

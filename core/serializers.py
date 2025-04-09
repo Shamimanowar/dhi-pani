@@ -35,6 +35,10 @@ class UserPreferenceSerializer(serializers.ModelSerializer):
     class Meta:
         model = UserPreference
         fields = ('id', 'language', 'sms_enabled', 'whatsapp_enabled', 'mail_enabled',)
+        
+    def update(self, instance, validated_data):
+        logger.info(f"Updating user preference for user: {instance.user.id}")
+        return super().update(instance, validated_data)
 
 class UserLightSerializer(serializers.ModelSerializer):
     class Meta:

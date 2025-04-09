@@ -10,6 +10,11 @@ from .jazzmin_opts import JAZZMIN_SETTINGS, JAZZMIN_UI_TWEAKS
 
 import structlog
 
+APP_NAME = 'ironbase'
+APP_VERSION = os.environ.get('APP_VERSION', '1.0.0')
+APP_ENV = os.environ.get('APP_ENV', 'development')
+APP_DOMAIN = os.environ.get('APP_DOMAIN', 'http://localhost:8080')
+
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
@@ -17,7 +22,7 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 SECRET_KEY = 'django-insecure-2^6@08-2dc7^^g^1fn@h-ah^rbi7$&=zp_7iaa)hq&_-wm4)@l'
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+DEBUG = os.environ.get('DEBUG', 'True').lower() == 'true'
 
 ALLOWED_HOSTS = []
 
@@ -346,3 +351,6 @@ DRAMATIQ_AUTODISCOVER_MODULES = ["tasks", "services"]
 # Periodiq
 PERIODIQ_SKIP_DELAY = 300 # 5 mins
 # If Periodiq restarts or experiences downtime, it will skip running tasks that were supposed to execute within the last 5 minutes.
+
+ALLOWED_FILE_TYPES = ['xls', 'xlsx', 'csv', 'pdf', 'doc', 'docx', 'rtf', 'txt', 'jpeg', 'jpg', 'png', ]
+FILE_FIELD_MAX_LENGTH = 500
