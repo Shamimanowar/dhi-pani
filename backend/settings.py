@@ -48,10 +48,7 @@ INSTALLED_APPS = [
     # custom app modules
     'core',
     
-    # task queue
-    'django_dramatiq',
-    'django_periodiq',
-    
+
     # for run server plus
     'django_extensions',
     
@@ -190,24 +187,6 @@ structlog.configure(
     cache_logger_on_first_use=True,
 )
 
-# REDIS
-REDIS_HOST = os.environ.get('REDIS_HOST', 'redis')
-REDIS_PORT = os.environ.get('REDIS_PORT', 6379)
-REDIS_PASSWORD = os.environ.get('REDIS_PASSWORD', 'TEST_PASSWD')
-REDIS_URL = f"redis://default:{REDIS_PASSWORD}@{REDIS_HOST}:{REDIS_PORT}"
-
-# Caching
-CACHES = {
-    'default': {
-        'BACKEND': 'django_redis.cache.RedisCache',#'django.core.cache.backends.locmem.LocMemCache',
-        "LOCATION": f"{REDIS_URL}/0",
-        "OPTIONS": {
-            "CLIENT_CLASS": "django_redis.client.DefaultClient"
-        },
-        "KEY_PREFIX": "ironbase"
-    },
-}
-
 SESSION_ENGINE = "django.contrib.sessions.backends.cache"
 SESSION_CACHE_ALIAS = "default"
 DEFAULT_CACHE_TTL = 60 * 1 # 1 min
@@ -316,41 +295,6 @@ SIMPLE_JWT = {
     'SLIDING_TOKEN_LIFETIME': timedelta(minutes=120),
     'SLIDING_TOKEN_REFRESH_LIFETIME': timedelta(days=60),
 }
-
-# Dramatiq
-DRAMATIQ_BROKER = {
-    "BROKER": 'dramatiq.brokers.redis.RedisBroker',
-    "OPTIONS": {
-        "url": REDIS_URL,
-    },
-    "MIDDLEWARE": [
-        "dramatiq.middleware.Prometheus",
-        "dramatiq.middleware.AgeLimit",
-        "dramatiq.middleware.TimeLimit",
-        "dramatiq.middleware.Callbacks",
-        "dramatiq.middleware.Retries",
-        "django_dramatiq.middleware.DbConnectionsMiddleware",
-        "django_dramatiq.middleware.AdminMiddleware",
-
-        # periodiq middleware
-        "periodiq.PeriodiqMiddleware",
-    ]
-}
-DRAMATIQ_TASKS_DATABASE = "default"
-DRAMATIQ_RESULT_BACKEND = {
-    "BACKEND": "dramatiq.results.backends.redis.RedisBackend",
-    "BACKEND_OPTIONS": {
-        "url": REDIS_URL,
-    },
-    "MIDDLEWARE_OPTIONS": {
-        "result_ttl": 1000 * 60 * 10 # Store the results of tasks for 10 mins
-    }
-}
-DRAMATIQ_AUTODISCOVER_MODULES = ["tasks", "services"]
-
-# Periodiq
-PERIODIQ_SKIP_DELAY = 300 # 5 mins
-# If Periodiq restarts or experiences downtime, it will skip running tasks that were supposed to execute within the last 5 minutes.
 
 ALLOWED_FILE_TYPES = ['xls', 'xlsx', 'csv', 'pdf', 'doc', 'docx', 'rtf', 'txt', 'jpeg', 'jpg', 'png', ]
 FILE_FIELD_MAX_LENGTH = 500

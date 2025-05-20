@@ -7,7 +7,7 @@ from typing import List, Optional, Tuple
 from uuid import uuid4
 from django.contrib.auth.models import AbstractUser, Permission
 from django.utils.translation import gettext_lazy as _
-from .utils import user_logo_upload_path, generate_unique_phone_number
+from .utils import generate_unique_phone_number
 from .managers import UserManager
 from extensions import BaseModel
 from django.conf import settings
@@ -56,9 +56,7 @@ class User(AbstractUser):
 
     name_en = models.CharField(max_length=100, blank=True, null=True, help_text=_("Name of user (In English)"))
 
-    phone = models.CharField(max_length=17, blank=False, null=False, unique=True, help_text=_("Country code is required. Ex:+234*********"))
-    
-    avatar = models.ImageField(upload_to=user_logo_upload_path, null=True, blank=True)
+    phone = models.CharField(max_length=17, blank=False, null=False, unique=True, help_text=_("Country code is required. Ex:+880 *********"))
 
     address = models.CharField(max_length=255, help_text=_("Your local address"))
 
@@ -75,8 +73,6 @@ class User(AbstractUser):
     gender = models.CharField(_("Gender"), max_length=10, choices=GENDER_CHOICES, blank=True, null=True, help_text=_("Your gender"), default=None)
 
     profession = models.ForeignKey(Profession, verbose_name=_("Profession"), on_delete=models.SET_NULL, null=True, blank=True, related_name='users', help_text=_("Your profession"))
-    
-    checked_consent = models.BooleanField(_("Checked Consent"), default=False, help_text=_("Agreed to terms of use consent on sign up"))
 
     user_type = models.CharField(max_length=4, choices=USER_TYPE_CHOICES, default=SERVICE_HOLDER, help_text=_("Specify if the user is a service holder or service provider"))
 
@@ -85,8 +81,7 @@ class User(AbstractUser):
 
     USERNAME_FIELD = 'phone'
     REQUIRED_FIELDS = []
-    # service_holder = ServiceHolderManager()
-    # service_provider = ServiceProviderManager()
+
     objects = UserManager()
     
     def __str__(self):
@@ -114,11 +109,10 @@ class User(AbstractUser):
         
     def mock_user_data(self):
         self.name = faker_en.name()
-        self.name_en = faker_en.name()
         self.email = faker_en.email()
         self.phone = generate_unique_phone_number()
         self.address = faker_en.address()
-        self.save(update_fields=['name', 'name_en', ])
+        self.save(update_fields=['name', ])
 
 
 class UserPreference(BaseModel):

@@ -365,23 +365,6 @@ dramatiq = ">=1.5,<2.0"
 pendulum = ">=2.0,<4"
 
 [[package]]
-name = "pillow"
-version = "11.2.0"
-description = "Python Imaging Library (Fork)"
-category = "main"
-optional = false
-python-versions = ">=3.9"
-
-[package.extras]
-docs = ["furo", "olefile", "sphinx (>=8.2)", "sphinx-copybutton", "sphinx-inline-tabs", "sphinxext-opengraph"]
-fpx = ["olefile"]
-mic = ["olefile"]
-test-arrow = ["pyarrow"]
-tests = ["check-manifest", "coverage (>=7.4.2)", "defusedxml", "markdown2", "olefile", "packaging", "pyroma", "pytest", "pytest-cov", "pytest-timeout", "trove-classifiers (>=2024.10.12)"]
-typing = ["typing-extensions"]
-xmp = ["defusedxml"]
-
-[[package]]
 name = "pluggy"
 version = "0.13.1"
 description = "plugin and hook calling mechanisms for python"
@@ -659,7 +642,7 @@ propcache = ">=0.2.1"
 [metadata]
 lock-version = "1.1"
 python-versions = "^3.10"
-content-hash = "f99c171c2b98d4e763689708f24a61a7fd97e0dea11c75677fb0be02a837a6fe"
+content-hash = "f206efd225b3444443110f066a3a695bf10625dbc8255175a48f660e39e8bca6"
 
 [metadata.files]
 aiohappyeyeballs = []
@@ -693,7 +676,6 @@ multidict = []
 packaging = []
 pendulum = []
 periodiq = []
-pillow = []
 pluggy = []
 prometheus-client = []
 propcache = []

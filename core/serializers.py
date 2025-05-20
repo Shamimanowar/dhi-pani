@@ -19,7 +19,6 @@ from .services import OTPServiceProvider
 from django.db.models import Count, Q, Sum
 from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
 from django.conf import settings
-from django.views.decorators.cache import cache_page
 from django.core.cache import cache
 
 logger = logging.getLogger(__name__)
@@ -209,13 +208,6 @@ class JwtTokenObtainPairSerializer(TokenObtainPairSerializer):
 
         otp = request.data['otp']
         phone = attrs['phone']
-        
-        # Add phone number change functionalities
-        # change_phone = request.data.get('change_phone', False)
-
-        # user = User.objects.filter(is_staff=False, phone=phone).first()
-        # if not user:
-        #     raise NotFound(_("User Not Found for {phone}").format(phone=phone))
             
         try:
             user = OTPServiceProvider(phone).verify_otp(otp)

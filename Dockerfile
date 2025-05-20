@@ -1,8 +1,8 @@
 # pull official base image
 FROM python:3.12-slim
 
-LABEL maintainer="shamim@invenshape.com"
-LABEL vendor="invenshape"
+LABEL maintainer="shm.anowar@gmail.com"
+LABEL vendor="DHII"
 
 # set environment variables
 ENV PYTHONDONTWRITEBYTECODE=1 \
