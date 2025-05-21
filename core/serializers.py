@@ -14,7 +14,7 @@ from rest_framework.exceptions import (AuthenticationFailed, NotAuthenticated,
                                        NotFound, PermissionDenied,
                                        ValidationError)
 
-from .models import User, Profession, UserPreference, OTPRecord
+from .models import SensorData, User, Profession, UserPreference, OTPRecord
 from .services import OTPServiceProvider
 from django.db.models import Count, Q, Sum
 from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
@@ -328,3 +328,35 @@ class UserDetailSerializer(serializers.ModelSerializer):
     class Meta:
         model = User
         exclude = ('username', 'password', 'is_superuser', 'is_staff', 'is_active', 'last_login', )
+        
+        
+class SensorDataSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = SensorData
+        fields = '__all__'  # Include all fields from the model
+
+    def validate(self, data):
+        """Log warnings for values exceeding limits without blocking the request."""
+        warnings = []
+        
+        if data.get("ph", 0) < 6 or data.get("ph", 0) > 9:
+            warnings.append("Warning: pH value is out of range (6-9).")
+        if data.get("dissolved_oxygen", 0) < 4.5 or data.get("dissolved_oxygen", 0) > 8:
+            warnings.append("Warning: Dissolved Oxygen is out of range (4.5-8 mg/L).")
+        if data.get("tds", 0) > 2100:
+            warnings.append("Warning: TDS exceeds 2100 mg/L.")
+        if data.get("tss", 0) > 100:
+            warnings.append("Warning: TSS exceeds 100 mg/L.")
+        if data.get("bod", 0) > 30:
+            warnings.append("Warning: BOD exceeds 30 mg/L.")
+        if data.get("cod", 0) > 200:
+            warnings.append("Warning: COD exceeds 200 mg/L.")
+        if data.get("color", 0) > 150:
+            warnings.append("Warning: Color exceeds 150 pt.co.")
+        if data.get("temperature", 0) < 25 or data.get("temperature", 0) > 30:
+            warnings.append("Warning: Temperature is out of range (25-30°C).")
+
+        if warnings:
+            logger.warning(f"Sensor Data Warning: {warnings} -- Factory ID = {data.get("factory_id", None)}")
+        
+        return data  # No blocking, just logs warnings

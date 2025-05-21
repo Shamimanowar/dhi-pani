@@ -4,9 +4,7 @@ from typing import List, Optional, Tuple
 import logging
 
 from django.conf import settings
-from .serializers import JwtTokenObtainPairSerializer, UserCreateSerializer, UserPhoneSerializer, UserPreferenceSerializer, UserUpdateSerializer, UserDetailSerializer, ProfessionSerializer
-from django.contrib.auth.models import Permission
-from django.shortcuts import get_object_or_404
+from .serializers import JwtTokenObtainPairSerializer, SensorDataSerializer, UserCreateSerializer, UserPhoneSerializer, UserPreferenceSerializer, UserUpdateSerializer, UserDetailSerializer
 
 from django.utils.translation import gettext_lazy as _
 
@@ -18,7 +16,7 @@ from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework import status, generics
 
-from .models import User, Profession, UserPreference
+from .models import SensorData, User
 
 logger = logging.getLogger(__name__)
 
@@ -100,3 +98,19 @@ class UserPreferenceRetrieUpdateAPIView(generics.RetrieveUpdateAPIView):
         serializer.save()
         
         return Response(serializer.data)
+    
+
+class SensorDataView(generics.ListCreateAPIView):
+    queryset = SensorData.objects.all()
+    serializer_class = SensorDataSerializer
+
+    def create(self, request, *args, **kwargs):
+        serializer = self.get_serializer(data=request.data)
+        if serializer.is_valid():
+            _sensor_data = serializer.save()
+            return Response(
+                {"message": "Sensor data recorded successfully!", "data": serializer.data},
+                status=status.HTTP_201_CREATED
+            )
+        
+        return Response(f"Unsuccessful request for factory {request.data.get("factory_id", None)}")
