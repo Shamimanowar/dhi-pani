@@ -9,7 +9,7 @@ from django.contrib.auth.models import AbstractUser, Permission
 from django.utils.translation import gettext_lazy as _
 from .utils import generate_unique_phone_number
 from .managers import UserManager
-from extensions import BaseModel
+from extensions import BaseModel, generate_hex_encoded_secret
 from django.conf import settings
 
 from faker import Factory as FakerFactory
@@ -166,3 +166,78 @@ class OTPRecord(BaseModel):
     def update_sid(self, sid: str):
         self.message_id = sid
         self.save(update_fields=['message_id', ])
+        
+
+class Factory(BaseModel):
+    factory_id = models.CharField(max_length=50, unique=True, help_text="Unique identifier for the factory")
+    factory_name = models.CharField(max_length=255, null=True, blank=True, help_text="Name of the factory")
+    city = models.CharField(max_length=100, null=True, blank=True, help_text="City where the factory is located")
+    zip_code = models.CharField(max_length=10, null=True, blank=True, help_text="ZIP code for the factory location")
+    managed_by = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True, help_text="User managing the factory")
+    timestamp = models.DateTimeField(auto_now_add=True, db_index=True, help_text="Record creation timestamp")
+
+    class Meta:
+        verbose_name_plural = "Factories"
+    
+    def __str__(self):
+        return f"{self.factory_name} ({self.city}) - Managed by {self.managed_by}"
+
+
+class SensorData(models.Model):
+    factory = models.ForeignKey(Factory, on_delete=models.CASCADE)
+    topic_id = models.IntegerField(db_index=True, help_text="Topic identifier for categorization")  # Add topic_id field
+    ph = models.DecimalField(max_digits=4, decimal_places=2, null=True, blank=True, help_text="pH value (Min: 6, Max: 9)")
+    dissolved_oxygen = models.DecimalField(max_digits=4, decimal_places=2, null=True, blank=True, help_text="Dissolved Oxygen in mg/L (Min: 4.5, Max: 8)")
+    tds = models.PositiveIntegerField(null=True, blank=True, help_text="Total Dissolved Solids in mg/L (Max: 2100)")
+    tss = models.PositiveIntegerField(null=True, blank=True, help_text="Total Suspended Solids in mg/L (Max: 100)")
+    bod = models.PositiveIntegerField(null=True, blank=True, help_text="Biochemical Oxygen Demand in mg/L (Max: 30)")
+    cod = models.PositiveIntegerField(null=True, blank=True, help_text="Chemical Oxygen Demand in mg/L (Max: 200)")
+    color = models.PositiveIntegerField(null=True, blank=True, help_text="Color in pt.co units (Max: 150)")
+    temperature = models.DecimalField(null=True, blank=True, max_digits=4, decimal_places=2, help_text="Temperature in °C (Min: 25, Max: 30)")
+    timestamp = models.DateTimeField(auto_now_add=True, db_index=True, help_text="Timestamp of the recorded data")
+    
+    class Meta:
+        verbose_name_plural = "Sensor Data"
+    
+    def __str__(self):
+        return f"Sensor Data (Topic: {self.topic_id}) - {self.timestamp}"
+
+
+class ApplicationToken(BaseModel):
+    app_name = models.CharField(_("Application Name"), max_length=150, null=False, blank=False, unique=True)
+
+    token  = models.CharField(_("Token"), max_length=40, null=True, blank=False, help_text=_("App tokens are auto generated"))
+
+    description = models.TextField(_("Description"), blank=True, null=True)
+
+    activated = models.BooleanField(_("Activated"), default=True)
+
+    expired_at = models.DateTimeField(_("Expiry Date"), auto_now=False, auto_now_add=False, null=True, blank=True, default=None)
+
+    user = models.ForeignKey(User, verbose_name=_("User"), on_delete=models.SET_NULL, blank=True, null=True, related_name='app_tokens')
+
+    class Meta:
+        verbose_name = _('Application Token')
+        verbose_name_plural = _('Application Tokens')
+
+    def __str__(self):
+        return self.app_name
+
+    def is_valid(self) -> bool:
+        if not self.activated:
+            return False
+
+        if not self.expired_at:
+            return True
+
+        return datetime.now(tz=timezone.utc) < self.expired_at
+
+    def save(self, *args, **kwargs):
+        if not self.token:
+            self.token = generate_hex_encoded_secret()
+
+        return super().save(*args, **kwargs)
+
+    def regenerate_token(self):
+        self.token = generate_hex_encoded_secret()
+        self.save(update_fields=['token', ])
