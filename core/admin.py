@@ -1,6 +1,8 @@
 from django.contrib import admin
 from django.contrib.auth.admin import UserAdmin as AdminUser
-from .models import User, UserPreference, OTPRecord, Profession
+from .models import ApplicationToken, User, UserPreference, OTPRecord, Factory, SensorData
+from django.utils.translation import ngettext
+from django.contrib import admin, messages
 
 class UserPreferenceInline(admin.StackedInline):
     model = UserPreference
@@ -20,7 +22,7 @@ class UserAdmin(AdminUser):
     readonly_fields = ('id', 'date_joined', 'last_login', )
     fieldsets = AdminUser.fieldsets + (
       ('Other info', {
-          'fields': ('name', 'name_en', 'user_type',  'phone', 'gender', 'profession', 'is_otp_verified', 'is_mail_verified', 'is_phone_verified', 'personal_id', 'date_of_birth', 'checked_consent', )
+          'fields': ('name', 'name_en', 'user_type',  'phone', 'gender', 'profession', 'is_otp_verified', 'is_mail_verified', 'is_phone_verified', 'personal_id', 'date_of_birth', )
       }),
     )
     
@@ -55,16 +57,52 @@ class OTPRecordAdmin(admin.ModelAdmin):
     valid.boolean = True
     
 
-@admin.register(Profession)
-class ProfessionAdmin(admin.ModelAdmin):
-    date_hierarchy = 'created_at'
-    ordering = ['-created_at', ]
-    list_display = ('name', 'description', 'created_at', )
-    search_fields = ('name', 'description', )
-    list_filter = ('created_at', )
+@admin.register(SensorData)
+class SensorDataAdmin(admin.ModelAdmin):
+    date_hierarchy = 'timestamp'
+    ordering = ['-timestamp']
+    list_display = ("id", "topic_id", "ph", "dissolved_oxygen", "tds", "tss", "bod", "cod", "color", "temperature", "timestamp")
+    search_fields = ("topic_id", "timestamp", "factory__factory_name", "factory__factory_id", "factory__city")
+    list_filter = ("timestamp",)
 
-    def has_add_permission(self, request, obj=None):
-        return False
+@admin.register(Factory)
+class FactoryAdmin(admin.ModelAdmin):
+    date_hierarchy = 'timestamp'
+    ordering = ['-timestamp']
+    list_display = ("factory_id", "factory_name", "city", "zip_code", "managed_by", "timestamp")
+    search_fields = ("factory_name", "city", "zip_code")
+    list_filter = ("city",)
+    
+@admin.register(ApplicationToken)
+class ApplicationTokenAdmin(admin.ModelAdmin):
+    date_hierarchy = 'created_at'
+    ordering = ['created_at', ]
+    list_display = ('app_name', 'token', 'activated', 'valid', 'created_at', 'updated_at', )
+    search_fields = ('app_name', )
+    readonly_fields = ('token', 'id', )
+    list_filter = ('activated', )
+    actions = [
+        'regenerate_token',
+    ]
 
     def has_delete_permission(self, request, obj=None):
         return request.user and request.user.is_superuser
+
+    # def has_change_permission(self, request, obj=None):
+    #     return request.user and request.user.is_superuser
+
+    def valid(self, obj):
+        return obj.is_valid()
+
+    valid.boolean = True
+
+    @admin.action(description='Regenerate Token')
+    def regenerate_token(self, request, queryset):
+        for entry in queryset:
+            entry.regenerate_token()
+
+        self.message_user(request, ngettext(
+            '%d application token was regenerated',
+            '%d application tokens were regenerated',
+            queryset.count(),
+        ) % queryset.count(), messages.SUCCESS)
