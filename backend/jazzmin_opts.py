@@ -78,7 +78,9 @@ JAZZMIN_SETTINGS = {
     "icons": {
         "core.User": "fas fa-users",
         "core.OTPRecord": "fas fa-scroll",
-        "core.Profession": "fas fa-user-tie",
+        "core.Factory": "fas fa-industry",
+        "core.SensorData": "fas fa-walkie-talkie",
+        "core.ApplicationToken": "fas fa-lock",
     },
     # # Icons that are used when one is not manually specified
     "default_icon_parents": "fas fa-chevron-circle-right",
