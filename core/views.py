@@ -4,6 +4,8 @@ from typing import List, Optional, Tuple
 import logging
 
 from django.conf import settings
+
+from extensions.abstracts.auth import AuthenticateApplication
 from .serializers import JwtTokenObtainPairSerializer, SensorDataSerializer, UserCreateSerializer, UserPhoneSerializer, UserPreferenceSerializer, UserUpdateSerializer, UserDetailSerializer
 
 from django.utils.translation import gettext_lazy as _
@@ -103,6 +105,10 @@ class UserPreferenceRetrieUpdateAPIView(generics.RetrieveUpdateAPIView):
 class SensorDataView(generics.ListCreateAPIView):
     queryset = SensorData.objects.all()
     serializer_class = SensorDataSerializer
+    
+    def get_authentication(self):
+        # Use the custom authentication class
+        return [AuthenticateApplication()]
 
     def create(self, request, *args, **kwargs):
         serializer = self.get_serializer(data=request.data)

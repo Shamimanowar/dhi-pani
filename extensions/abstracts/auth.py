@@ -14,28 +14,27 @@ class AuthenticateApplication(BaseAuthentication):
     """
     Provides user auth functionalities using provisioned app tokens
     """
-    pass
 
-    # def authenticate(self, request):
-    #     token = request.META.get('HTTP_X_APP_AUTH')
+    def authenticate(self, request):
+        token = request.META.get('HTTP_X_APP_AUTH')
+        logger.info(f"Token: {token}")
+        logger.info(f"Request Headers: {request.META}")
 
-    #     if token is None:
-    #         # logger.info("NO TOKEN AT ALL")
-    #         return None
+        if token is None:
+            # logger.info("NO TOKEN AT ALL")
+            return None
 
-    #     entry = ApplicationToken.objects.filter(
-    #         token=token
-    #     ).first()
+        entry = ApplicationToken.objects.filter(
+            token=token
+        ).first()
 
-    #     if not entry:
-    #         return None
+        if not entry:
+            return None
 
-    #     if not entry.is_valid():
-    #         # logger.info("APP Token is not valid")
-    #         raise AuthenticationFailed(_('Application token is not valid'))
+        if not entry.is_valid():
+            # logger.info("APP Token is not valid")
+            raise AuthenticationFailed(_('Application token is not valid'))
 
-    #     logger.info(f"Valid App Token Provided for {entry.user}")
-    #     if not entry.user.is_system_user:
-    #         raise AuthenticationFailed(_('Not a system user'))
+        logger.info(f"Valid App Token Provided for {entry.user}")
 
-    #     return (entry.user, None)
+        return (entry.user, None)
