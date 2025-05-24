@@ -4,11 +4,11 @@ from django.core.management.base import BaseCommand
 from core.models import SensorData, Factory  # Ensure correct imports
 
 class Command(BaseCommand):
-    help = "Generate and insert sensor data into the database"
+    help = "Generate and insert realistic sensor data into the database"
 
     def handle(self, *args, **kwargs):
-        num_entries = 500
-        start_time = datetime.strptime("2025-05-24T06:10:34.045215Z", "%Y-%m-%dT%H:%M:%S.%fZ")
+        num_entries = 1000
+        start_time = datetime.strptime("2025-05-23T06:10:34.045215Z", "%Y-%m-%dT%H:%M:%S.%fZ")
         factory_uuid = "41f60eef-9ba0-4f2d-b43a-5111bff083ba"
 
         try:
@@ -20,20 +20,20 @@ class Command(BaseCommand):
         data_list = []
 
         for i in range(num_entries):
-            sensor_entry = SensorData(
-                topic_id=random.randint(1, 10),
+            entry = SensorData(
+                temperature=round(random.uniform(25.0, 30.0), 1),
+                bod=random.randint(5, 30),
+                cod=random.randint(50, 200),
                 ph=round(random.uniform(6.0, 9.0), 2),
-                do=round(random.uniform(300.0, 450.0), 1),
-                tds=random.randint(800, 900),
-                tss=random.randint(50, 100),
-                bod=random.randint(20, 40),
-                cod=random.randint(100, 150),
-                color=random.randint(120, 160),
-                temperature=round(random.uniform(35.0, 45.0), 1),
+                tds=random.randint(500, 2100),
+                do=round(random.uniform(4.5, 8.0), 1),
+                color=random.randint(50, 150),
+                tss=random.randint(10, 100),
                 timestamp=start_time + timedelta(minutes=3 * i),
-                factory=factory_instance  # Correctly linking to ForeignKey instance
+                factory=factory_instance,
+                topic_id=1,
             )
-            data_list.append(sensor_entry)
+            data_list.append(entry)
 
         SensorData.objects.bulk_create(data_list)
         self.stdout.write(self.style.SUCCESS(f"Successfully inserted {num_entries} sensor data entries into the database."))

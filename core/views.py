@@ -1,4 +1,3 @@
-
 import os
 from typing import List, Optional, Tuple
 import logging
@@ -7,7 +6,7 @@ from django.conf import settings
 
 from core.filter import SensorDataFilter
 from extensions.abstracts.auth import AuthenticateApplication
-from .serializers import JwtTokenObtainPairSerializer, SensorDataSerializer, UserCreateSerializer, UserPhoneSerializer, UserPreferenceSerializer, UserUpdateSerializer, UserDetailSerializer
+from .serializers import JwtTokenObtainPairSerializer, SensorDataSerializer, UserCreateSerializer, UserPhoneSerializer, UserPreferenceSerializer, UserUpdateSerializer, UserDetailSerializer, SensorDataRangeSerializer
 
 from django.utils.translation import gettext_lazy as _
 
@@ -125,5 +124,15 @@ class SensorDataView(generics.ListCreateAPIView):
             )
         
         return Response(f"Unsuccessful request for factory {request.data.get("factory_id", None)}")
+    
+
+class SensorDataRangeView(generics.RetrieveAPIView):
+    queryset = SensorDataRange.objects.all()
+    serializer_class = SensorDataRangeSerializer
+    permission_classes = (AllowAny, )
+
+    def get_object(self):
+        # Return the latest SensorDataRange instance
+        return self.get_queryset().order_by('-updated_at').first()
 
 

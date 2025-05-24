@@ -14,7 +14,7 @@ from rest_framework.exceptions import (AuthenticationFailed, NotAuthenticated,
                                        NotFound, PermissionDenied,
                                        ValidationError)
 
-from .models import SensorData, User, Profession, UserPreference, OTPRecord
+from .models import SensorData, User, Profession, UserPreference, OTPRecord, SensorDataRange
 from .services import OTPServiceProvider
 from django.db.models import Count, Q, Sum
 from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
@@ -360,3 +360,54 @@ class SensorDataSerializer(serializers.ModelSerializer):
             logger.warning(f"Sensor Data Warning: {warnings} -- Factory ID = {data.get("factory_id", None)}")
         
         return data  # No blocking, just logs warnings
+
+class SensorDataRangeSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = SensorDataRange
+        fields = (
+            'ph_min', 'ph_max',
+            'do_min', 'do_max',
+            'tds_min', 'tds_max',
+            'tss_min', 'tss_max',
+            'bod_min', 'bod_max',
+            'cod_min', 'cod_max',
+            'color_min', 'color_max',
+            'temperature_min', 'temperature_max',
+        )
+
+    def to_representation(self, instance):
+        data = super().to_representation(instance)
+        return {
+            'temperature': {
+                'min': data['temperature_min'],
+                'max': data['temperature_max']
+            },
+            'bod': {
+                'min': data['bod_min'],
+                'max': data['bod_max']
+            },
+            'cod': {
+                'min': data['cod_min'],
+                'max': data['cod_max']
+            },
+            'ph': {
+                'min': data['ph_min'],
+                'max': data['ph_max']
+            },
+            'tds': {
+                'min': data['tds_min'],
+                'max': data['tds_max']
+            },
+            'do': {
+                'min': data['do_min'],
+                'max': data['do_max']
+            },
+            'color': {
+                'min': data['color_min'],
+                'max': data['color_max']
+            },
+            'tss': {
+                'min': data['tss_min'],
+                'max': data['tss_max']
+            },
+        }
