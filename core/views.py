@@ -19,7 +19,7 @@ from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework import status, generics
 
-from .models import SensorData, User
+from .models import SensorData, User, SensorDataRange
 
 logger = logging.getLogger(__name__)
 
@@ -125,3 +125,5 @@ class SensorDataView(generics.ListCreateAPIView):
             )
         
         return Response(f"Unsuccessful request for factory {request.data.get("factory_id", None)}")
+
+

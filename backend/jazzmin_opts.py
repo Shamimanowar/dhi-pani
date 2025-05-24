@@ -81,6 +81,7 @@ JAZZMIN_SETTINGS = {
         "core.Factory": "fas fa-industry",
         "core.SensorData": "fas fa-walkie-talkie",
         "core.ApplicationToken": "fas fa-lock",
+        "core.SensorDataRange": "fas fa-check-double",
     },
     # # Icons that are used when one is not manually specified
     "default_icon_parents": "fas fa-chevron-circle-right",
@@ -95,6 +96,7 @@ JAZZMIN_UI_TWEAKS = {
     "brand_colour": "navbar-dark",
     "accent": "accent-green",
     "sidebar_fixed": True,
+    "theme": "pulse",
 
     "button_classes": {
         "primary": "btn-outline-primary",

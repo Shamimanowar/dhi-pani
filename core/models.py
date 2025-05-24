@@ -203,6 +203,37 @@ class SensorData(models.Model):
         return f"Sensor Data (Topic: {self.topic_id}) - {self.timestamp}"
 
 
+class SensorDataRange(models.Model):
+    ph_min = models.FloatField(default=6.0, help_text="Minimum pH value")
+    ph_max = models.FloatField(default=9.0, help_text="Maximum pH value")
+
+    do_min = models.FloatField(default=4.5, help_text="Minimum Dissolved Oxygen (mg/L)")
+    do_max = models.FloatField(default=8.0, help_text="Maximum Dissolved Oxygen (mg/L)")
+
+    tds_min = models.PositiveIntegerField(default=500, help_text="Minimum Total Dissolved Solids (mg/L)")
+    tds_max = models.PositiveIntegerField(default=2100, help_text="Maximum Total Dissolved Solids (mg/L)")
+
+    tss_min = models.PositiveIntegerField(default=10, help_text="Minimum Total Suspended Solids (mg/L)")
+    tss_max = models.PositiveIntegerField(default=100, help_text="Maximum Total Suspended Solids (mg/L)")
+
+    bod_min = models.PositiveIntegerField(default=5, help_text="Minimum Biochemical Oxygen Demand (mg/L)")
+    bod_max = models.PositiveIntegerField(default=30, help_text="Maximum Biochemical Oxygen Demand (mg/L)")
+
+    cod_min = models.PositiveIntegerField(default=50, help_text="Minimum Chemical Oxygen Demand (mg/L)")
+    cod_max = models.PositiveIntegerField(default=200, help_text="Maximum Chemical Oxygen Demand (mg/L)")
+
+    color_min = models.PositiveIntegerField(default=50, help_text="Minimum Color (pt.co units)")
+    color_max = models.PositiveIntegerField(default=150, help_text="Maximum Color (pt.co units)")
+
+    temperature_min = models.FloatField(default=25.0, help_text="Minimum Temperature (°C)")
+    temperature_max = models.FloatField(default=30.0, help_text="Maximum Temperature (°C)")
+
+    updated_at = models.DateTimeField(auto_now=True)
+
+    def __str__(self):
+        return "Sensor Data Range Configuration"
+
+
 class ApplicationToken(BaseModel):
     app_name = models.CharField(_("Application Name"), max_length=150, null=False, blank=False, unique=True)
 
