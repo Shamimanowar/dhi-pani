@@ -103,12 +103,15 @@ class UserPreferenceRetrieUpdateAPIView(generics.RetrieveUpdateAPIView):
     
 
 class SensorDataView(generics.ListCreateAPIView):
-    queryset = SensorData.objects.all()
+    queryset = SensorData.objects.order_by('-timestamp')
     serializer_class = SensorDataSerializer
     
     def get_authentication(self):
         # Use the custom authentication class
         return [AuthenticateApplication()]
+    
+    def get(self, request, *args, **kwargs):
+        return super().get(request, *args, **kwargs)
 
     def create(self, request, *args, **kwargs):
         serializer = self.get_serializer(data=request.data)
