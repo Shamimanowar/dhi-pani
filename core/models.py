@@ -186,14 +186,14 @@ class Factory(BaseModel):
 class SensorData(models.Model):
     factory = models.ForeignKey(Factory, on_delete=models.CASCADE)
     topic_id = models.IntegerField(db_index=True, help_text="Topic identifier for categorization")  # Add topic_id field
-    ph = models.DecimalField(max_digits=4, decimal_places=2, null=True, blank=True, help_text="pH value (Min: 6, Max: 9)")
-    dissolved_oxygen = models.DecimalField(max_digits=4, decimal_places=2, null=True, blank=True, help_text="Dissolved Oxygen in mg/L (Min: 4.5, Max: 8)")
+    ph = models.FloatField( null=True, blank=True, help_text="pH value (Min: 6, Max: 9)")
+    do = models.FloatField( null=True, blank=True, help_text="Dissolved Oxygen in mg/L (Min: 4.5, Max: 8)")
     tds = models.PositiveIntegerField(null=True, blank=True, help_text="Total Dissolved Solids in mg/L (Max: 2100)")
     tss = models.PositiveIntegerField(null=True, blank=True, help_text="Total Suspended Solids in mg/L (Max: 100)")
     bod = models.PositiveIntegerField(null=True, blank=True, help_text="Biochemical Oxygen Demand in mg/L (Max: 30)")
     cod = models.PositiveIntegerField(null=True, blank=True, help_text="Chemical Oxygen Demand in mg/L (Max: 200)")
     color = models.PositiveIntegerField(null=True, blank=True, help_text="Color in pt.co units (Max: 150)")
-    temperature = models.DecimalField(null=True, blank=True, max_digits=4, decimal_places=2, help_text="Temperature in °C (Min: 25, Max: 30)")
+    temperature = models.FloatField(null=True, blank=True, help_text="Temperature in °C (Min: 25, Max: 30)")
     timestamp = models.DateTimeField(auto_now_add=True, db_index=True, help_text="Timestamp of the recorded data")
     
     class Meta:

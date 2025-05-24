@@ -61,7 +61,7 @@ class OTPRecordAdmin(admin.ModelAdmin):
 class SensorDataAdmin(admin.ModelAdmin):
     date_hierarchy = 'timestamp'
     ordering = ['-timestamp']
-    list_display = ("id", "topic_id", "ph", "dissolved_oxygen", "tds", "tss", "bod", "cod", "color", "temperature", "timestamp")
+    list_display = ("id", "topic_id", "ph", "do", "tds", "tss", "bod", "cod", "color", "temperature", "timestamp")
     search_fields = ("topic_id", "timestamp", "factory__factory_name", "factory__factory_id", "factory__city")
     list_filter = ("timestamp",)
 

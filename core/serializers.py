@@ -341,7 +341,7 @@ class SensorDataSerializer(serializers.ModelSerializer):
         
         if data.get("ph", 0) < 6 or data.get("ph", 0) > 9:
             warnings.append("Warning: pH value is out of range (6-9).")
-        if data.get("dissolved_oxygen", 0) < 4.5 or data.get("dissolved_oxygen", 0) > 8:
+        if data.get("do", 0) < 4.5 or data.get("do", 0) > 8:
             warnings.append("Warning: Dissolved Oxygen is out of range (4.5-8 mg/L).")
         if data.get("tds", 0) > 2100:
             warnings.append("Warning: TDS exceeds 2100 mg/L.")
