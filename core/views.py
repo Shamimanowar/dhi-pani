@@ -5,6 +5,7 @@ import logging
 
 from django.conf import settings
 
+from core.filter import SensorDataFilter
 from extensions.abstracts.auth import AuthenticateApplication
 from .serializers import JwtTokenObtainPairSerializer, SensorDataSerializer, UserCreateSerializer, UserPhoneSerializer, UserPreferenceSerializer, UserUpdateSerializer, UserDetailSerializer
 
@@ -105,6 +106,7 @@ class UserPreferenceRetrieUpdateAPIView(generics.RetrieveUpdateAPIView):
 class SensorDataView(generics.ListCreateAPIView):
     queryset = SensorData.objects.order_by('-timestamp')
     serializer_class = SensorDataSerializer
+    filterset_class = SensorDataFilter
     
     def get_authentication(self):
         # Use the custom authentication class
