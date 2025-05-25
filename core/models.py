@@ -173,7 +173,7 @@ class Factory(BaseModel):
     factory_name = models.CharField(max_length=255, null=True, blank=True, help_text="Name of the factory")
     city = models.CharField(max_length=100, null=True, blank=True, help_text="City where the factory is located")
     zip_code = models.CharField(max_length=10, null=True, blank=True, help_text="ZIP code for the factory location")
-    managed_by = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True, help_text="User managing the factory")
+    managed_by = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True, help_text="User managing the factory", related_name="factories")
     timestamp = models.DateTimeField(auto_now_add=True, db_index=True, help_text="Record creation timestamp")
 
     class Meta:

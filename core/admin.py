@@ -63,7 +63,7 @@ class SensorDataAdmin(admin.ModelAdmin):
     ordering = ['-timestamp']
     list_display = ("id", "topic_id", "ph", "do", "tds", "tss", "bod", "cod", "color", "temperature", "timestamp")
     search_fields = ("topic_id", "timestamp", "factory__factory_name", "factory__factory_id", "factory__city")
-    list_filter = ("timestamp",)
+    list_filter = ("timestamp", 'factory__factory_name', 'factory__factory_id', 'factory__city', 'factory__managed_by__name')
 
 
 @admin.register(SensorDataRange)
@@ -71,7 +71,7 @@ class SensorDataRangeAdmin(admin.ModelAdmin):
     date_hierarchy = 'updated_at'
     ordering = ['-updated_at']
     list_display = ("ph_min", "ph_max", "do_min", "do_max", "tds_min", "tds_max", "tss_min", "tss_max", "bod_min", "bod_max", "cod_min", "cod_max", "color_min", "color_max", "temperature_min", "temperature_max")
-    list_filter = ("updated_at",)
+    list_filter = ("updated_at", )
 
 @admin.register(Factory)
 class FactoryAdmin(admin.ModelAdmin):
