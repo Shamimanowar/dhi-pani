@@ -19,13 +19,14 @@ APP_DOMAIN = os.environ.get('APP_DOMAIN', 'http://localhost:8080')
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-2^6@08-2dc7^^g^1fn@h-ah^rbi7$&=zp_7iaa)hq&_-wm4)@l'
+SECRET_KEY = os.environ.get("SECRET_KEY", "default_secret_key")
 
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = os.environ.get('DEBUG', 'True').lower() == 'true'
 
 ALLOWED_HOSTS = ["*"]
 
+CSRF_TRUSTED_ORIGINS = os.environ.get("CSRF_TRUSTED_ORIGINS", "http://localhost:8080").split(",")
 
 # Application definition
 
