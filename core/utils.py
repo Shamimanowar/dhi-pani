@@ -1,7 +1,7 @@
 import os
 import random
 import logging
-from slugify import slugify
+
 from django.conf import settings
 import pyotp
 from typing import Callable, List, Tuple

@@ -2,21 +2,19 @@ import json
 import logging
 import re
 from datetime import date, timedelta
-from typing import List, Optional
+
 from django.utils.timezone import now
 from django.utils.translation import gettext_lazy as _
 from rest_framework import serializers
-from django.contrib.auth.models import Group, Permission
 from django.conf import settings
-from django.db import IntegrityError
+
 from django.contrib.auth import authenticate, login
 from rest_framework.exceptions import (AuthenticationFailed, NotAuthenticated,
-                                       NotFound, PermissionDenied,
-                                       ValidationError)
+                                       NotFound, PermissionDenied)
 
-from .models import SensorData, User, Profession, UserPreference, OTPRecord, SensorDataRange
+from .models import SensorData, User, Profession, UserPreference, SensorDataRange
 from .services import OTPServiceProvider
-from django.db.models import Count, Q, Sum
+from django.db.models import Q, Sum
 from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
 from django.conf import settings
 from django.core.cache import cache

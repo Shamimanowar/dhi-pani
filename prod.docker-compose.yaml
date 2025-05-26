@@ -1,0 +1,54 @@
+
+services:
+  postgres:
+    image: postgres:14.0-alpine
+    hostname: postgres
+    container_name: postgres
+    restart: unless-stopped
+    volumes:
+      - pgdata:/var/lib/postgresql/data/
+      - pg_backups:/backups
+    env_file:
+      - ./.env.dev.db
+    ports:
+      - 5432:5432
+    networks:
+      - shared_network  # Added a common network
+
+    
+  app: &app
+    container_name: app
+    build: .
+    command: gunicorn backend.wsgi:application --bind 0.0.0.0:8000 --log-level info
+    restart: unless-stopped
+    env_file:
+      - ./.env.dev
+    volumes:
+      - .:/usr/src/app/
+    ports:
+      - 8080:8000
+    depends_on:
+      - postgres
+    networks:
+      - shared_network  # Added a common network
+
+  db-backup:
+    container_name: db-backup
+    image: tiredofit/db-backup
+    restart: always
+    volumes:
+      - ./backups:/backup
+    env_file:
+      - ./.env.dev.db
+    links:
+      - postgres
+    networks:
+      - shared_network  # Added a common network
+
+volumes:
+  pgdata:
+  pg_backups:
+
+networks:
+  shared_network:  # Declare the shared network
+    driver: bridge

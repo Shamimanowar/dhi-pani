@@ -12,11 +12,11 @@ from .managers import UserManager
 from extensions import BaseModel, generate_hex_encoded_secret
 from django.conf import settings
 
-from faker import Factory as FakerFactory
+# from faker import Factory as FakerFactory
 
 
 
-faker_en = FakerFactory.create('en')
+# faker_en = FakerFactory.create('en')
 
 
 class Profession(BaseModel):
@@ -107,12 +107,12 @@ class User(AbstractUser):
         self.is_phone_verified = True
         self.save(update_fields=['is_phone_verified', ])
         
-    def mock_user_data(self):
-        self.name = faker_en.name()
-        self.email = faker_en.email()
-        self.phone = generate_unique_phone_number()
-        self.address = faker_en.address()
-        self.save(update_fields=['name', ])
+    # def mock_user_data(self):
+    #     self.name = faker_en.name()
+    #     self.email = faker_en.email()
+    #     self.phone = generate_unique_phone_number()
+    #     self.address = faker_en.address()
+    #     self.save(update_fields=['name', ])
 
 
 class UserPreference(BaseModel):

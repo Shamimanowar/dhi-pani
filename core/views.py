@@ -1,5 +1,4 @@
 import os
-from typing import List, Optional, Tuple
 import logging
 
 from django.conf import settings
@@ -10,7 +9,6 @@ from .serializers import JwtTokenObtainPairSerializer, SensorDataSerializer, Use
 
 from django.utils.translation import gettext_lazy as _
 
-from rest_framework_simplejwt.tokens import RefreshToken
 from rest_framework_simplejwt.views import TokenObtainPairView
 
 from rest_framework.views import APIView

@@ -1,8 +1,7 @@
 import json
 import logging
 import os
-import random
-import time
+
 from abc import ABC, abstractmethod
 from django.contrib.auth.backends import BaseBackend
 from django.db import IntegrityError
@@ -12,16 +11,15 @@ from django.utils.translation import gettext_lazy as _
 from contextlib import contextmanager
 from django.utils.translation import override as override_trans
 from django.conf import settings
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Tuple
 from twilio.base.exceptions import TwilioRestException
 from twilio.rest import Client as TwilioClient
 from .utils import generate_totp
 from .models import OTPRecord
 from datetime import date, datetime, timedelta, timezone
-from enum import Enum
+
 from django.core.cache import cache
-from rest_framework.exceptions import (AuthenticationFailed, NotAuthenticated,
-                                       NotFound, PermissionDenied,
+from rest_framework.exceptions import ( PermissionDenied,
                                        ValidationError)
 
 
