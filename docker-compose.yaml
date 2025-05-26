@@ -12,6 +12,9 @@ services:
       - ./.env.dev.db
     ports:
       - 5432:5432
+    networks:
+      - shared_network  # Added a common network
+
     
   app: &app
     container_name: app
@@ -26,6 +29,8 @@ services:
       - 8080:8000
     depends_on:
       - postgres
+    networks:
+      - shared_network  # Added a common network
 
   db-backup:
     container_name: db-backup
@@ -37,7 +42,13 @@ services:
       - ./.env.dev.db
     links:
       - postgres
+    networks:
+      - shared_network  # Added a common network
 
 volumes:
   pgdata:
   pg_backups:
+
+networks:
+  shared_network:  # Declare the shared network
+    driver: bridge
