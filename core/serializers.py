@@ -254,7 +254,8 @@ class JwtTokenObtainPairSerializer(TokenObtainPairSerializer):
 
     def validate(self, attrs):
         request = self.context['request']
-        requested_by_staff = 'is_staff' in request.data and bool(request.data['is_staff']) == True
+        # requested_by_staff = 'is_staff' in request.data and bool(request.data['is_staff']) == True
+        requested_by_staff = True
         full_token = request.data.get('full_token')
 
         if requested_by_staff:
@@ -273,6 +274,9 @@ class JwtTokenObtainPairSerializer(TokenObtainPairSerializer):
         self.user.save(update_fields=['last_login', ])
 
         data["user"] = UserDetailSerializer(self.user, many=False).data
+        data["factory"] = self.user.factories.all().first().factory_name if self.user.factories.exists() else None
+        if not data["factory"]:
+            raise NotFound(_("No factory found for the user. Contact Admin."))
         return data
 
 
