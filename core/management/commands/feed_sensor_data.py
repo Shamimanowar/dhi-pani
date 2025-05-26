@@ -6,10 +6,13 @@ from core.models import SensorData, Factory  # Ensure correct imports
 class Command(BaseCommand):
     help = "Generate and insert realistic sensor data into the database"
 
+    def add_arguments(self, parser):
+        parser.add_argument('factory_uuid', type=str, help='Factory UUID to associate with the sensor data')
+
     def handle(self, *args, **kwargs):
         num_entries = 1000
         start_time = datetime.strptime("2025-05-23T06:10:34.045215Z", "%Y-%m-%dT%H:%M:%S.%fZ")
-        factory_uuid = "41f60eef-9ba0-4f2d-b43a-5111bff083ba"
+        factory_uuid = kwargs['factory_uuid']
 
         try:
             factory_instance = Factory.objects.get(id=factory_uuid)
