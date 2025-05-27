@@ -232,7 +232,6 @@ class JwtTokenObtainPairSerializer(TokenObtainPairSerializer):
             })
 
         authenticate_kwargs = {
-            'request': request,
             self.username_field: attrs[self.username_field],
             'password': attrs['password'],
         }
@@ -244,10 +243,13 @@ class JwtTokenObtainPairSerializer(TokenObtainPairSerializer):
         user = authenticate(**authenticate_kwargs)
         if not user:
             raise NotAuthenticated("Staff User Not Authenticated for given credentials!")
-        if not user.is_staff:
-            raise PermissionDenied(_("Only Allowed for Staffs"))
-        if not user.is_active:
-            raise AuthenticationFailed(_("Staff account is deactivated. Contact Admin."))
+        
+        #! activate this later when General user will be able to login without password
+        #! Currently, just using this function to authenticate client users along with staff users
+        # if not user.is_staff:
+        #     raise PermissionDenied(_("Only Allowed for Staffs"))
+        # if not user.is_active:
+        #     raise AuthenticationFailed(_("Staff account is deactivated. Contact Admin."))
         return user
 
     def validate(self, attrs):
@@ -362,6 +364,22 @@ class SensorDataSerializer(serializers.ModelSerializer):
             logger.warning(f"Sensor Data Warning: {warnings} -- Factory ID = {data.get("factory_id", None)}")
         
         return data  # No blocking, just logs warnings
+    
+    def to_representation(self, instance):
+        data = super().to_representation(instance)
+        #? Put your equation here.
+        #? To access any data, just write :  data.get('field_name')
+        
+        # data['ph'] = data.get('ph') + 10 if data.get('ph') else data.get('ph') # Example equation, adjust as needed
+        # data['do'] = data.get('do') + 5 if data.get('do') else data.get('do')
+        # data['temperature'] = data.get('temperature') + 2.5 if data.get('temperature') else data.get('temperature')
+        # data['bod'] = data.get('bod') + 1 if data.get('bod') else data.get('bod')
+        # data['cod'] = data.get('cod') + 3 if data.get('cod') else data.get('cod')
+        # data['tds'] = data.get('tds') + 50 if data.get('tds') else data.get('tds')
+        # data['tss'] = data.get('tss') + 10 if data.get('tss') else data.get('tss')
+        # data['color'] = data.get('color') + 5 if data.get('color') else data.get('color')
+        
+        return data
 
 class SensorDataRangeSerializer(serializers.ModelSerializer):
     class Meta:

@@ -128,7 +128,7 @@ class SensorDataView(generics.ListCreateAPIView):
                 status=status.HTTP_201_CREATED
             )
         
-        return Response(f"Unsuccessful request for factory {request.data.get("factory_id", None)}")
+        return Response(f"Unsuccessful request for factory {request.data.get("factory", None)}")
     
 
 class SensorDataRangeView(generics.RetrieveAPIView):
