@@ -1,5 +1,3 @@
-
-
 from datetime import timedelta
 from pathlib import Path
 import os
@@ -296,4 +294,8 @@ SIMPLE_JWT = {
 }
 
 ALLOWED_FILE_TYPES = ['xls', 'xlsx', 'csv', 'pdf', 'doc', 'docx', 'rtf', 'txt', 'jpeg', 'jpg', 'png', ]
-FILE_FIELD_MAX_LENGTH = 500
+
+# MQTT settings
+MQTT_BROKER_HOST = os.environ.get('MQTT_BROKER_HOST', 'mosquitto')
+MQTT_BROKER_PORT = int(os.environ.get('MQTT_BROKER_PORT', 1883))
+MQTT_SENSOR_TOPIC = os.environ.get('MQTT_SENSOR_TOPIC', 'sensor/data')

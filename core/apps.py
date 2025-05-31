@@ -7,3 +7,5 @@ class CoreConfig(AppConfig):
     
     def ready(self):
         import core.signals  # Ensure signals are imported when the app is ready
+        from core.mqtt_service import start_mqtt_listener
+        start_mqtt_listener()
