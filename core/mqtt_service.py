@@ -1,39 +1,49 @@
 import paho.mqtt.client as mqtt
 import json
+import logging
 from django.conf import settings
-from .models import SensorData, Factory
+from .models import ApplicationToken, SensorData, Factory
+from .serializers import SensorDataSerializer
+
+logger = logging.getLogger(__name__)
 
 def on_connect(client, userdata, flags, rc):
     if rc == 0:
-        print("Connected to MQTT Broker!")
+        logger.info("Connected to MQTT Broker!")
         client.subscribe(settings.MQTT_SENSOR_TOPIC)
     else:
-        print(f"Failed to connect, return code {rc}")
+        logger.errror(f"Failed to connect, return code {rc}")
 
 def on_message(client, userdata, msg):
     try:
         payload = json.loads(msg.payload.decode())
         factory_id = payload.get('factory_id')
-        topic_id = payload.get('topic_id')
-        factory = Factory.objects.filter(factory_id=factory_id).first()
-        if not factory:
-            print(f"Factory {factory_id} not found.")
+        token = payload.pop('token', None)
+        if not factory_id or not token:
+            logger.warning("Invalid message format: Missing factory_id or token.")
             return
-        SensorData.objects.create(
-            factory=factory,
-            topic_id=topic_id,
-            ph=payload.get('ph'),
-            do=payload.get('do'),
-            tds=payload.get('tds'),
-            tss=payload.get('tss'),
-            bod=payload.get('bod'),
-            cod=payload.get('cod'),
-            color=payload.get('color'),
-            temperature=payload.get('temperature'),
-        )
-        print(f"Sensor data saved for factory {factory_id}")
+        
+        factory = Factory.objects.filter(factory_id=factory_id).first()
+        token = ApplicationToken.objects.filter(token=token).first()
+        if not factory in token.factories.all():
+            logger.warning(f"Token {token} does not have access to factory {factory_id}.")
+            return
+        
+        payload["factory"] = str(factory.id)
+        # print(f"Received message on topic {msg.topic}: {payload}")
+        
+        if not factory:
+            logger.warning(f"Factory {factory_id} not found.")
+            return
+        serializer = SensorDataSerializer(data=payload)
+        if not serializer.is_valid():
+            logger.warning(f"Invalid data: {serializer.errors}")
+            return
+        serializer.save()
+
+        logger.info(f"Sensor data saved for factory {factory_id}")
     except Exception as e:
-        print(f"Error processing MQTT message: {e}")
+        logger.error(f"Error processing MQTT message: {e}")
 
 def start_mqtt_listener():
     client = mqtt.Client()
