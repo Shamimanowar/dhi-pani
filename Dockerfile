@@ -44,8 +44,8 @@ COPY ./pyproject.toml .
 
 RUN poetry install --no-root
 
-# copy entrypoint.sh
-# COPY ./entrypoint.sh .
+# copy entrypoint.sh explicitly to ensure it exists in the container
+COPY ./entrypoint.sh .
 
 # Running as non-root user:
 RUN adduser --system --group ironbase
@@ -62,6 +62,9 @@ USER root
 RUN chown -R ironbase:ironbase $APP_HOME
 
 USER ironbase
+
+RUN touch -f logs/debug.log \
+    && touch -f logs/debug_json.log
 
 # prep entrypoint script
 RUN sed -i 's/\r$//g' entrypoint.sh

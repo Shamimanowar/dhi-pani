@@ -19,11 +19,13 @@ services:
     container_name: app
     build: .
     command: python manage.py runserver_plus 0.0.0.0:8000 
-    restart: unless-stopped
+    restart: always
     env_file:
       - ./.env.dev
     volumes:
-      - .:/usr/src/app/
+      - ./core:/usr/src/app/core/
+      - static_volume:/usr/src/app/static/
+      - media_volume:/usr/src/app/media/
     ports:
       - 8080:8000
     depends_on:
@@ -45,7 +47,7 @@ services:
       - shared_network  # Added a common network
 
   mosquitto:
-    image: eclipse-mosquitto:2.0
+    image: eclipse-mosquitto
     container_name: mosquitto
     restart: unless-stopped
     volumes:
@@ -62,6 +64,8 @@ volumes:
   pg_backups:
   mosquitto_data:
   mosquitto_log:
+  static_volume:
+  media_volume:
 
 networks:
   shared_network:  # Declare the shared network

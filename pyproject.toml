@@ -21,6 +21,7 @@ django-filter = "^25.1"
 psycopg2-binary = "^2.9.10"
 
 gunicorn = "^23.0.0"
+paho-mqtt = "^2.1.0"
 
 [tool.poetry.dev-dependencies]
 pytest = "^5.2"
