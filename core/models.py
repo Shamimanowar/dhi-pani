@@ -247,6 +247,8 @@ class ApplicationToken(BaseModel):
 
     user = models.ForeignKey(User, verbose_name=_("User"), on_delete=models.SET_NULL, blank=True, null=True, related_name='app_tokens')
 
+    factories = models.ManyToManyField(Factory, verbose_name=_("Associated Factories"), blank=True, related_name='app_tokens', help_text=_("Factories that this token can access"))
+    
     class Meta:
         verbose_name = _('Application Token')
         verbose_name_plural = _('Application Tokens')
