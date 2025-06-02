@@ -341,29 +341,29 @@ class SensorDataSerializer(serializers.ModelSerializer):
 
     def validate(self, data):
         """Log warnings for values exceeding limits without blocking the request."""
-        warnings = []
+        # warnings = []
         
-        if data.get("ph", 0) < 6 or data.get("ph", 0) > 9:
-            warnings.append("Warning: pH value is out of range (6-9).")
-        if data.get("do", 0) < 4.5 or data.get("do", 0) > 8:
-            warnings.append("Warning: Dissolved Oxygen is out of range (4.5-8 mg/L).")
-        if data.get("tds", 0) > 2100:
-            warnings.append("Warning: TDS exceeds 2100 mg/L.")
-        if data.get("tss", 0) > 100:
-            warnings.append("Warning: TSS exceeds 100 mg/L.")
-        if data.get("bod", 0) > 30:
-            warnings.append("Warning: BOD exceeds 30 mg/L.")
-        if data.get("cod", 0) > 200:
-            warnings.append("Warning: COD exceeds 200 mg/L.")
-        if data.get("color", 0) > 150:
-            warnings.append("Warning: Color exceeds 150 pt.co.")
-        if data.get("temperature", 0) < 25 or data.get("temperature", 0) > 30:
-            warnings.append("Warning: Temperature is out of range (25-30°C).")
+        # if data.get("ph", 0) < 6 or data.get("ph", 0) > 9:
+        #     warnings.append("Warning: pH value is out of range (6-9).")
+        # if data.get("do", 0) < 4.5 or data.get("do", 0) > 8:
+        #     warnings.append("Warning: Dissolved Oxygen is out of range (4.5-8 mg/L).")
+        # if data.get("tds", 0) > 2100:
+        #     warnings.append("Warning: TDS exceeds 2100 mg/L.")
+        # if data.get("tss", 0) > 100:
+        #     warnings.append("Warning: TSS exceeds 100 mg/L.")
+        # if data.get("bod", 0) > 30:
+        #     warnings.append("Warning: BOD exceeds 30 mg/L.")
+        # if data.get("cod", 0) > 200:
+        #     warnings.append("Warning: COD exceeds 200 mg/L.")
+        # if data.get("color", 0) > 150:
+        #     warnings.append("Warning: Color exceeds 150 pt.co.")
+        # if data.get("temperature", 0) < 25 or data.get("temperature", 0) > 45:
+        #     warnings.append("Warning: Temperature is out of range (45-30°C).")
 
-        if warnings:
-            logger.warning(f"Sensor Data Warning: {warnings} -- Factory ID = {data.get("factory_id", None)}")
+        # if warnings:
+        #     logger.warning(f"Sensor Data Warning: {warnings} -- Factory ID = {data.get("factory_id", None)}")
         
-        return data  # No blocking, just logs warnings
+        return data  # No blocking, just logs warnings if needed
     
     def to_representation(self, instance):
         data = super().to_representation(instance)
