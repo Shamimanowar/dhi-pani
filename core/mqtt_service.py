@@ -17,6 +17,7 @@ def on_connect(client, userdata, flags, rc):
 def on_message(client, userdata, msg):
     try:
         payload = json.loads(msg.payload.decode())
+        logger.info(f"Received message: \n {payload}")
         factory_id = payload.get('factory_id')
         token = payload.pop('token', None)
         if not factory_id or not token:
