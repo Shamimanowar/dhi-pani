@@ -23,6 +23,7 @@ services:
     env_file:
       - ./.env.dev
     volumes:
+      - ./core:/usr/src/app/core/
       - ./media:/usr/src/app/media
       - ./static:/usr/src/app/static
     ports:
