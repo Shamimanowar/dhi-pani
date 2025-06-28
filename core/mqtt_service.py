@@ -12,7 +12,7 @@ def on_connect(client, userdata, flags, rc):
         logger.info("Connected to MQTT Broker!")
         client.subscribe(settings.MQTT_SENSOR_TOPIC)
     else:
-        logger.errror(f"Failed to connect, return code {rc}")
+        logger.error(f"Failed to connect, return code {rc}")
 
 def on_message(client, userdata, msg):
     try:
