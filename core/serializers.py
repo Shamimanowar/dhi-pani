@@ -374,7 +374,7 @@ class SensorDataSerializer(serializers.ModelSerializer):
         data['ph'] = data.get('ph') * 0.12901451 + 6.557098 if data.get('ph') else data.get('ph') # Example equation, adjust as needed
         # data['do'] = data.get('do') + 5 if data.get('do') else data.get('do')
         # data['temperature'] = data.get('temperature') + 2.5 if data.get('temperature') else data.get('temperature')
-        # data['bod'] = data.get('bod') + 1 if data.get('bod') else data.get('bod')
+        data['bod'] = data.get('bod') * 0.03883435 + 6.965596288 if data.get('bod') else data.get('bod')
         # data['cod'] = data.get('cod') + 3 if data.get('cod') else data.get('cod')
         # data['tds'] = data.get('tds') + 50 if data.get('tds') else data.get('tds')
         # data['tss'] = data.get('tss') + 10 if data.get('tss') else data.get('tss')
