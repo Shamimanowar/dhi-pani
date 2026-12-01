@@ -377,7 +377,7 @@ class SensorDataSerializer(serializers.ModelSerializer):
         data['bod'] = round(data.get('bod') * 0.03883435 + 6.965596288,2) if data.get('bod') else data.get('bod')
         data['cod'] = round(data.get('cod') * data.get('cod') * 0.007 -0.8784 * data.get('cod') + 40.254,2) if data.get('cod') else data.get('cod')
         data['tds'] = round(data.get('tds') * 1.31114781 -740.386948,2) if data.get('tds') else data.get('tds')
-        data['tss'] = round(data.get('tss') * data.get('tss') * 0.0074 - 0.5059 * data.get('tss') + 12.695,2) if data.get('tss') else data.get('tss')
+        data['tss'] = round(data.get('tss') * 0.1773 - 2.2226,2) if data.get('tss') else data.get('tss')
         # data['color'] = data.get('color') + 5 if data.get('color') else data.get('color')
         
         return data
