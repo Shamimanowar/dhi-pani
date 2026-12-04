@@ -374,10 +374,10 @@ class SensorDataSerializer(serializers.ModelSerializer):
         data['ph'] = round(data.get('ph') * 0.12901451 + 6.557098,2) if data.get('ph') else data.get('ph') # Example equation, adjust as needed
         # data['do'] = data.get('do') + 5 if data.get('do') else data.get('do')
         # data['temperature'] = data.get('temperature') + 2.5 if data.get('temperature') else data.get('temperature')
-        data['bod'] = round(data.get('bod') * 0.03883435 + 6.965596288,2) if data.get('bod') else data.get('bod')
-        data['cod'] = round(data.get('cod') * data.get('cod') * 0.007 -0.8784 * data.get('cod') + 40.254,2) if data.get('cod') else data.get('cod')
-        data['tds'] = round(data.get('tds') * 1.31114781 -740.386948,2) if data.get('tds') else data.get('tds')
-        data['tss'] = round(data.get('tss') * 0.1773 - 2.2226,2) if data.get('tss') else data.get('tss')
+        #data['bod'] = round(data.get('bod') * 0.03883435 + 6.965596288,2) if data.get('bod') else data.get('bod')
+        #data['cod'] = round(data.get('cod') * data.get('cod') * 0.007 -0.8784 * data.get('cod') + 40.254,2) if data.get('cod') else data.get('cod')
+        #data['tds'] = round(data.get('tds') * 1.31114781 -740.386948,2) if data.get('tds') else data.get('tds')
+        #data['tss'] = round(data.get('tss') * 0.1773 - 2.2226,2) if data.get('tss') else data.get('tss')
         # data['color'] = data.get('color') + 5 if data.get('color') else data.get('color')
         
         return data
