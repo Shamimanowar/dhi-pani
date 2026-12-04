@@ -371,7 +371,7 @@ class SensorDataSerializer(serializers.ModelSerializer):
         #? To access any data, just write :  data.get('field_name')
 
         # lambda x: (x * 0.12901451) + 6.557098) 0.0074*F28*F28-0.5059*F28+12.695
-        data['ph'] = round(data.get('ph') * 0.12901451 + 6.557098,2) if data.get('ph') else data.get('ph') # Example equation, adjust as needed
+        #data['ph'] = round(data.get('ph') * 0.12901451 + 6.557098,2) if data.get('ph') else data.get('ph') # Example equation, adjust as needed
         # data['do'] = data.get('do') + 5 if data.get('do') else data.get('do')
         # data['temperature'] = data.get('temperature') + 2.5 if data.get('temperature') else data.get('temperature')
         #data['bod'] = round(data.get('bod') * 0.03883435 + 6.965596288,2) if data.get('bod') else data.get('bod')
